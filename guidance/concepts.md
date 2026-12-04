@@ -14,8 +14,9 @@ For `string`, `number` and `json` flags the starting values are placeholders. Ad
 - Flag key: lowercase letters, digits, `-` and `_`, starting with a letter or digit, 50 characters at most.
 - Flag name: 100 characters at most. Description: 200 at most.
 - The **default value** (`set_default_flag_value`) is what new environments start with. To change what an existing environment serves, publish a target.
-- A value can't be deleted (`delete_flag_value`) while it's published, used by a rule or set as the default.
-- `update_flag` changes a flag's name, description, permanence and which SDKs can see it. Leave `description` out to keep the current one; `null` clears it.
+- A value can't be deleted (`delete_flag_value`) while it's published, used by a rule or set as the default. A draft or scheduled target that uses it as its base value doesn't stop the delete, and publishing that target then serves an empty value.
+- `update_flag_value` changes the value in every environment that serves it, at once. It's refused where an environment that requires typed confirmation serves the value.
+- `update_flag` changes a flag's name, description, permanence and which SDKs can see it. Leave `description` out to keep the current one; `null` clears it. A change to which SDKs can see the flag is refused, with the rest of that update, where an environment that requires typed confirmation serves the flag.
 
 ## Targets
 
@@ -45,7 +46,7 @@ For `string`, `number` and `json` flags the starting values are placeholders. Ad
 
 - A context identifier sent as a string matches a context of any type. To keep a rule's context type, send the `{"ulid": "..."}` of the entry in its `criteria.contexts`.
 - Segments are made in the dashboard, and no tool lists them. Take a segment's `ulid` from `criteria.segments` on a rule in the same environment (`list_target_rules`), or ask the person.
-- A segment rule with nothing in `criteria.segments` has lost its segment, and with `notin` or `notequal` it matches every context. Tell the person.
+- A segment rule with nothing in `criteria.segments` has lost its segment. It matches no one, `notin` and `notequal` rules included. Tell the person.
 
 ## Rollouts
 
@@ -56,4 +57,4 @@ A rollout publishes a new target to a percentage of contexts while the previous 
 - A context is placed by its identifier, so the same context gets the same answer each time. A caller that sends no identifier stays on the previous target until the rollout completes.
 - The percentage decides which target a context gets, and that target's rules still come before its base value. A rule that's new on the new target only reaches contexts inside the rollout.
 - Removing the rollout (`delete_target_rollout`) while it's running or paused aborts it: the new target expires and the previous one serves everyone.
-- Pausing and resuming a rollout aren't available through MCP. Use the dashboard.
+- Pausing and resuming a rollout aren't available through MCP. Use the dashboard. While a rollout is paused, everyone gets the previous target's value and rules.
