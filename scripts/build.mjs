@@ -1,0 +1,103 @@
+// Builds the wrappers in dist/ from the sources in guidance/.
+//   node scripts/build.mjs          write dist/
+//   node scripts/build.mjs --check  fail if dist/ is out of date
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const distDir = join(root, 'dist');
+
+const NOTICE = '<!-- Generated from guidance/ by scripts/build.mjs. Edit the source, not this file. -->';
+
+export function readSource(name) {
+  return readFileSync(join(root, 'guidance', name), 'utf8').trim();
+}
+
+/** Pushes every heading down one level, so a document can sit under another title. */
+export function demote(markdown) {
+  return markdown.replace(/^(#+) /gm, '#$1 ');
+}
+
+function moreDetail(base) {
+  return [
+    '## More detail',
+    '',
+    `- [How flags, targets and rollouts work](${base}/concepts.md)`,
+    `- [Common tasks, step by step](${base}/workflows.md): read this before you change anything.`,
+  ].join('\n');
+}
+
+function document(...parts) {
+  return `${parts.join('\n\n')}\n`;
+}
+
+/** Every generated file, keyed by its path inside dist/. */
+export function build() {
+  const meta = JSON.parse(readSource('meta.json'));
+  const essentials = readSource('essentials.md');
+  const concepts = readSource('concepts.md');
+  const workflows = readSource('workflows.md');
+
+  // JSON.stringify gives a quoted string that is also valid YAML, whatever the description holds.
+  const frontmatter = ['---', `name: ${meta.name}`, `description: ${JSON.stringify(meta.description)}`, '---'].join('\n');
+  const skill = `skill/${meta.name}`;
+
+  return new Map([
+    [`${skill}/SKILL.md`, document(frontmatter, NOTICE, essentials, moreDetail('references'))],
+    [`${skill}/references/concepts.md`, document(NOTICE, concepts)],
+    [`${skill}/references/workflows.md`, document(NOTICE, workflows)],
+    [`rules/${meta.name}.md`, document(NOTICE, essentials, moreDetail(meta.sourceUrl))],
+    [
+      'agents/AGENTS.snippet.md',
+      document(`<!-- ${meta.name}:start -->`, NOTICE, demote(essentials), demote(moreDetail(meta.sourceUrl)), `<!-- ${meta.name}:end -->`),
+    ],
+    [`prompt/${meta.name}.md`, document(NOTICE, essentials, demote(concepts), demote(workflows))],
+  ]);
+}
+
+function listFiles(dir) {
+  try {
+    return readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name !== '.DS_Store')
+      .map((entry) => relative(dir, join(entry.parentPath, entry.name)).replaceAll('\\', '/'));
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+/** Paths in dist/ that are missing, changed or no longer generated. */
+export function staleFiles() {
+  const files = build();
+  const changed = [...files].filter(([path, content]) => {
+    try {
+      return readFileSync(join(distDir, path), 'utf8') !== content;
+    } catch (error) {
+      if (error.code === 'ENOENT') return true;
+      throw error;
+    }
+  });
+  const extra = listFiles(distDir).filter((path) => !files.has(path));
+  return [...changed.map(([path]) => path), ...extra].sort();
+}
+
+function write() {
+  rmSync(distDir, { recursive: true, force: true });
+  for (const [path, content] of build()) {
+    mkdirSync(dirname(join(distDir, path)), { recursive: true });
+    writeFileSync(join(distDir, path), content);
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  if (process.argv.includes('--check')) {
+    const stale = staleFiles();
+    if (stale.length > 0) {
+      console.error(`dist/ is out of date. Run "npm run build" and commit:\n  ${stale.join('\n  ')}`);
+      process.exit(1);
+    }
+  } else {
+    write();
+  }
+}

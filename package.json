@@ -1,0 +1,38 @@
+{
+  "name": "@zenmanage/agent-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared guidance for AI agents that manage Zenmanage feature flags.",
+  "keywords": [
+    "zenmanage",
+    "feature-flags",
+    "feature-management",
+    "feature-toggles",
+    "remote-config",
+    "progressive-delivery",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "agent-skills",
+    "agents-md"
+  ],
+  "license": "MIT",
+  "author": "Zenmanage",
+  "homepage": "https://github.com/zenmanage/agent-kit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zenmanage/agent-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zenmanage/agent-kit/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "test": "node --test"
+  }
+}
