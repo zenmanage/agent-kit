@@ -38,7 +38,7 @@ Follow "Change what an environment serves" with the previous `value_ulid`, and r
 1. Check the environment and its targets, as in steps 1 and 2 of "Change what an environment serves".
 2. `create_target`, then `list_target_rules` on the draft.
 3. `create_target_rule`, `update_target_rule`, `delete_target_rule` **(ask first)** or `reorder_target_rules`.
-   - `update_target_rule` replaces the whole rule. Send the value, description and full condition.
+   - `update_target_rule` replaces the whole rule. Send the value, description and full condition, including every segment and context you're keeping.
    - `reorder_target_rules` takes every rule with its new position.
 4. Show the person the rules in order.
 5. `publish_target` with `confirm: true` **(ask first)**, then check with `list_targets` and `list_target_rules`.
@@ -48,24 +48,20 @@ Follow "Change what an environment serves" with the previous `value_ulid`, and r
 1. Check the environment and its targets, as in steps 1 and 2 of "Change what an environment serves". Where `confirmation_required` is on, prepare the draft and leave the rollout to the person in the dashboard.
 2. If the person didn't say manual or automatic, ask. An automatic rollout climbs to 100 percent by itself, so say that their yes covers the whole climb.
 3. `create_target`, then `update_target` with the new value.
-4. For a way back, call `create_target` a second time and leave that draft unchanged. It's a copy of what's served now, and you can't make one once the rollout has started. Tell the person its `ulid`.
-5. Show the person the value and rules on the new draft. Rules still apply during a rollout, so a rule can give someone a value whatever the percentage.
-6. `publish_target` on the first draft with `confirm: true`, `rollout_enabled: true`, `rollout_mode`, and `rollout_percentage` for manual mode **(ask first)**. You don't need `initialize_target_rollout`.
-7. Move a manual rollout forward with `update_target_rollout` **(ask first)**.
-8. Finish with `complete_target_rollout` and `confirm: true` **(ask first)**. An automatic rollout finishes by itself.
-9. Once the rollout is finished, remove the unused second draft with `delete_target` and `confirm: true` **(ask first)**. Publishing it later would undo the rollout.
+4. Show the person the value and rules on the new draft. Rules still apply during a rollout, so a rule can give someone a value whatever the percentage.
+5. `publish_target` with `confirm: true`, `rollout_enabled: true`, `rollout_mode`, and `rollout_percentage` for manual mode **(ask first)**. You don't need `initialize_target_rollout`.
+6. Move a manual rollout forward with `update_target_rollout` **(ask first)**.
+7. Finish with `complete_target_rollout` and `confirm: true` **(ask first)**. An automatic rollout finishes by itself.
 
 Don't publish a second rollout on the same flag and environment while one is running.
 
 ### Abort a rollout
 
-If you made the second draft:
+Where `confirmation_required` is on, ask the person to do this in the dashboard.
 
-1. Check it with `get_target` and `list_target_rules`. It should still be a `draft` with the value and rules you want back.
-2. `publish_target` on it with `confirm: true`, without `rollout_enabled` **(ask first)**. Everyone gets the previous value again.
-3. Check with `list_targets` that it's the only `published` target, and that nothing `scheduled` will replace it.
-
-If you didn't, ask the person to handle it in the dashboard. Don't use `delete_target_rollout`.
+1. `list_targets`. The new target is the `published` one whose rollout is running or paused. The other `published` target is what everyone goes back to. Tell the person its value, and about any `scheduled` target that would replace it. If the rollout has already completed, follow "Undo a publish" instead.
+2. `delete_target_rollout` on the new target with `confirm: true` **(ask first)**.
+3. Check the result. The new target should now be `expired`, and the previous one the only `published` target. If the new target is still `published`, it didn't roll back and everyone gets its value: tell the person, and follow "Undo a publish".
 
 ## Remove a flag
 
@@ -78,7 +74,8 @@ If you didn't, ask the person to handle it in the dashboard. Don't use `delete_t
 | What you see | What to do |
 | --- | --- |
 | A `confirmation_required` error | The call needs `confirm: true`. This isn't the environment setting of the same name. Ask the person, and retry only after a yes. |
-| "requires a typed confirmation" | Stop. The person publishes this one in the dashboard. |
+| "requires a typed confirmation" | Stop. The person makes this change in the dashboard. |
+| `publish_target` says the target has a rollout set up | Pass `rollout_enabled: true` with the settings it names. `false` serves everyone, so only if the person wants that. |
 | "No published target found to clone" | A rollout may be running. Check `list_targets`. |
 | `rate_limited` | Wait for the time in `retryAfter`, then retry. |
 | `forbidden` | The token is missing a scope or a grant. Say which one; don't work around it. |

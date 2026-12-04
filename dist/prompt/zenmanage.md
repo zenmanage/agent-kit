@@ -30,12 +30,12 @@ Follow this when you read or change Zenmanage flags through the MCP server at `h
 ## Traps
 
 - Don't edit a value that's being served. Create a new value and publish a target that uses it.
-- For a staged rollout, pass `rollout_enabled: true` to `publish_target`. Publishing without it throws away a rollout set up with `initialize_target_rollout` and serves everyone.
+- For a staged rollout, pass `rollout_enabled: true` to `publish_target`. Otherwise everyone gets the new value. If the draft already has a rollout set up, pass `false` only when the person wants it gone.
 - Finish a rollout with `complete_target_rollout`. Setting it to 100 with `update_target_rollout` doesn't finish it.
-- Never call `delete_target_rollout` on a published target. It doesn't revert the rollout, and SDKs can start serving the new value to everyone.
-- You can't create a draft while a rollout is running. If you might need to abort, create a second draft before you start it.
+- `delete_target_rollout` on a running or paused rollout aborts it: everyone goes back to the previous value. On a completed rollout it doesn't undo anything.
+- You can't create a draft while a rollout is running. Abort or complete it first.
 - A `scheduled` target publishes itself at its time and can replace what you published, ending a running rollout. Check `list_targets` for one before you publish, and tell the person.
-- Don't create or update `segment` rules through MCP. The segment isn't attached to the rule. Leave existing ones as they are (reordering is fine) and make new ones in the dashboard. Don't swap in a list of contexts unless the person asks for that.
+- `update_target_rule` removes every segment and context you don't send back. Resend the ones you're keeping, from the rule's `criteria.segments` and `criteria.contexts`, as `{"ulid": "..."}`.
 - `evaluate_flag` sends no context. It shows what a caller without a context gets, so it can't test rules or a rollout.
 
 ## How flags, targets and rollouts work
@@ -52,10 +52,10 @@ Follow this when you read or change Zenmanage flags through the MCP server at `h
 For `string`, `number` and `json` flags the starting values are placeholders. Add the real ones with `create_flag_value`.
 
 - Flag key: lowercase letters, digits, `-` and `_`, starting with a letter or digit, 50 characters at most.
-- Flag name: 100 characters at most. Description: 200 at most. The API rejects longer text even where a tool's schema allows it.
+- Flag name: 100 characters at most. Description: 200 at most.
 - The **default value** (`set_default_flag_value`) is what new environments start with. To change what an existing environment serves, publish a target.
 - A value can't be deleted (`delete_flag_value`) while it's published, used by a rule or set as the default.
-- `update_flag` changes a flag's name, description, permanence and which SDKs can see it. Send the current description with it; the tool says leaving it out clears it.
+- `update_flag` changes a flag's name, description, permanence and which SDKs can see it. Leave `description` out to keep the current one; `null` clears it.
 
 ### Targets
 
@@ -64,7 +64,7 @@ For `string`, `number` and `json` flags the starting values are placeholders. Ad
 | `draft` | Being edited. Serves nothing. |
 | `scheduled` | Will be published at its `scheduled_at` time. |
 | `published` | Live. |
-| `expired` | Replaced by a later publish. |
+| `expired` | Replaced by a later publish, or rolled back when its rollout was aborted. |
 
 - `create_target` copies the published target, rules included, into a new draft.
 - `update_target`, the rule tools and `initialize_target_rollout` work on drafts. A published target's rules can't be edited.
@@ -78,12 +78,14 @@ For `string`, `number` and `json` flags the starting values are placeholders. Ad
 | `selector` | `values` | `comparer` |
 | --- | --- | --- |
 | `attribute` (name it in `sub_selector`) | Values to compare against | `equal`, `notequal`, `in`, `notin`, `gt`, `gte`, `lt`, `lte`, `isnull`, `notnull`, `contains`, `notcontains`, `startswith`, `endswith`, `notstartswith`, `notendswith` |
-| `context` | Context identifiers | `equal`, `notequal`, `in`, `notin` |
-| `segment` | Create and edit these in the dashboard | `equal`, `notequal`, `in`, `notin` |
+| `context` | Context identifiers, or `{"ulid": "..."}` objects | `equal`, `notequal`, `in`, `notin` |
+| `segment` | `{"ulid": "..."}` objects, one per segment | `equal`, `notequal`, `in`, `notin` |
 
 `isnull` and `notnull` take no `values`.
 
-Segment rules made in the dashboard are copied into a new draft as they are. Leave them in place. Reordering them is fine.
+- A context identifier sent as a string matches a context of any type. To keep a rule's context type, send the `{"ulid": "..."}` of the entry in its `criteria.contexts`.
+- Segments are made in the dashboard, and no tool lists them. Take a segment's `ulid` from `criteria.segments` on a rule in the same environment (`list_target_rules`), or ask the person.
+- A segment rule with nothing in `criteria.segments` has lost its segment, and with `notin` or `notequal` it matches every context. Tell the person.
 
 ### Rollouts
 
@@ -93,6 +95,7 @@ A rollout publishes a new target to a percentage of contexts while the previous 
 - **Automatic:** it starts at 1 percent and moves up once a day through 2, 5, 10, 20 and 50 to 100, then completes by itself. Don't pass `rollout_percentage`; the API rejects it.
 - A context is placed by its identifier, so the same context gets the same answer each time. A caller that sends no identifier stays on the previous target until the rollout completes.
 - The percentage decides which target a context gets, and that target's rules still come before its base value. A rule that's new on the new target only reaches contexts inside the rollout.
+- Removing the rollout (`delete_target_rollout`) while it's running or paused aborts it: the new target expires and the previous one serves everyone.
 - Pausing and resuming a rollout aren't available through MCP. Use the dashboard.
 
 ## Common tasks
@@ -135,7 +138,7 @@ Follow "Change what an environment serves" with the previous `value_ulid`, and r
 1. Check the environment and its targets, as in steps 1 and 2 of "Change what an environment serves".
 2. `create_target`, then `list_target_rules` on the draft.
 3. `create_target_rule`, `update_target_rule`, `delete_target_rule` **(ask first)** or `reorder_target_rules`.
-   - `update_target_rule` replaces the whole rule. Send the value, description and full condition.
+   - `update_target_rule` replaces the whole rule. Send the value, description and full condition, including every segment and context you're keeping.
    - `reorder_target_rules` takes every rule with its new position.
 4. Show the person the rules in order.
 5. `publish_target` with `confirm: true` **(ask first)**, then check with `list_targets` and `list_target_rules`.
@@ -145,24 +148,20 @@ Follow "Change what an environment serves" with the previous `value_ulid`, and r
 1. Check the environment and its targets, as in steps 1 and 2 of "Change what an environment serves". Where `confirmation_required` is on, prepare the draft and leave the rollout to the person in the dashboard.
 2. If the person didn't say manual or automatic, ask. An automatic rollout climbs to 100 percent by itself, so say that their yes covers the whole climb.
 3. `create_target`, then `update_target` with the new value.
-4. For a way back, call `create_target` a second time and leave that draft unchanged. It's a copy of what's served now, and you can't make one once the rollout has started. Tell the person its `ulid`.
-5. Show the person the value and rules on the new draft. Rules still apply during a rollout, so a rule can give someone a value whatever the percentage.
-6. `publish_target` on the first draft with `confirm: true`, `rollout_enabled: true`, `rollout_mode`, and `rollout_percentage` for manual mode **(ask first)**. You don't need `initialize_target_rollout`.
-7. Move a manual rollout forward with `update_target_rollout` **(ask first)**.
-8. Finish with `complete_target_rollout` and `confirm: true` **(ask first)**. An automatic rollout finishes by itself.
-9. Once the rollout is finished, remove the unused second draft with `delete_target` and `confirm: true` **(ask first)**. Publishing it later would undo the rollout.
+4. Show the person the value and rules on the new draft. Rules still apply during a rollout, so a rule can give someone a value whatever the percentage.
+5. `publish_target` with `confirm: true`, `rollout_enabled: true`, `rollout_mode`, and `rollout_percentage` for manual mode **(ask first)**. You don't need `initialize_target_rollout`.
+6. Move a manual rollout forward with `update_target_rollout` **(ask first)**.
+7. Finish with `complete_target_rollout` and `confirm: true` **(ask first)**. An automatic rollout finishes by itself.
 
 Don't publish a second rollout on the same flag and environment while one is running.
 
 #### Abort a rollout
 
-If you made the second draft:
+Where `confirmation_required` is on, ask the person to do this in the dashboard.
 
-1. Check it with `get_target` and `list_target_rules`. It should still be a `draft` with the value and rules you want back.
-2. `publish_target` on it with `confirm: true`, without `rollout_enabled` **(ask first)**. Everyone gets the previous value again.
-3. Check with `list_targets` that it's the only `published` target, and that nothing `scheduled` will replace it.
-
-If you didn't, ask the person to handle it in the dashboard. Don't use `delete_target_rollout`.
+1. `list_targets`. The new target is the `published` one whose rollout is running or paused. The other `published` target is what everyone goes back to. Tell the person its value, and about any `scheduled` target that would replace it. If the rollout has already completed, follow "Undo a publish" instead.
+2. `delete_target_rollout` on the new target with `confirm: true` **(ask first)**.
+3. Check the result. The new target should now be `expired`, and the previous one the only `published` target. If the new target is still `published`, it didn't roll back and everyone gets its value: tell the person, and follow "Undo a publish".
 
 ### Remove a flag
 
@@ -175,7 +174,8 @@ If you didn't, ask the person to handle it in the dashboard. Don't use `delete_t
 | What you see | What to do |
 | --- | --- |
 | A `confirmation_required` error | The call needs `confirm: true`. This isn't the environment setting of the same name. Ask the person, and retry only after a yes. |
-| "requires a typed confirmation" | Stop. The person publishes this one in the dashboard. |
+| "requires a typed confirmation" | Stop. The person makes this change in the dashboard. |
+| `publish_target` says the target has a rollout set up | Pass `rollout_enabled: true` with the settings it names. `false` serves everyone, so only if the person wants that. |
 | "No published target found to clone" | A rollout may be running. Check `list_targets`. |
 | `rate_limited` | Wait for the time in `retryAfter`, then retry. |
 | `forbidden` | The token is missing a scope or a grant. Say which one; don't work around it. |

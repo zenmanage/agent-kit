@@ -35,12 +35,12 @@ Follow this when you read or change Zenmanage flags through the MCP server at `h
 ## Traps
 
 - Don't edit a value that's being served. Create a new value and publish a target that uses it.
-- For a staged rollout, pass `rollout_enabled: true` to `publish_target`. Publishing without it throws away a rollout set up with `initialize_target_rollout` and serves everyone.
+- For a staged rollout, pass `rollout_enabled: true` to `publish_target`. Otherwise everyone gets the new value. If the draft already has a rollout set up, pass `false` only when the person wants it gone.
 - Finish a rollout with `complete_target_rollout`. Setting it to 100 with `update_target_rollout` doesn't finish it.
-- Never call `delete_target_rollout` on a published target. It doesn't revert the rollout, and SDKs can start serving the new value to everyone.
-- You can't create a draft while a rollout is running. If you might need to abort, create a second draft before you start it.
+- `delete_target_rollout` on a running or paused rollout aborts it: everyone goes back to the previous value. On a completed rollout it doesn't undo anything.
+- You can't create a draft while a rollout is running. Abort or complete it first.
 - A `scheduled` target publishes itself at its time and can replace what you published, ending a running rollout. Check `list_targets` for one before you publish, and tell the person.
-- Don't create or update `segment` rules through MCP. The segment isn't attached to the rule. Leave existing ones as they are (reordering is fine) and make new ones in the dashboard. Don't swap in a list of contexts unless the person asks for that.
+- `update_target_rule` removes every segment and context you don't send back. Resend the ones you're keeping, from the rule's `criteria.segments` and `criteria.contexts`, as `{"ulid": "..."}`.
 - `evaluate_flag` sends no context. It shows what a caller without a context gets, so it can't test rules or a rollout.
 
 ## More detail
