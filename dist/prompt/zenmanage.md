@@ -33,8 +33,8 @@ Follow this when you read or change Zenmanage flags through the MCP server at `h
 - For a staged rollout, pass `rollout_enabled: true` to `publish_target`. Otherwise everyone gets the new value. If the draft already has a rollout set up, pass `false` only when the person wants it gone.
 - Finish a rollout with `complete_target_rollout`. Setting it to 100 with `update_target_rollout` doesn't finish it.
 - `delete_target_rollout` on a running or paused rollout aborts it: everyone goes back to the previous value. On a completed rollout it doesn't undo anything.
-- You can't create a draft while a rollout is running. Abort or complete it first.
-- A `scheduled` target publishes itself at its time and can replace what you published, ending a running rollout. Check `list_targets` for one before you publish, and tell the person.
+- You can't create a draft while a rollout is running or paused. Complete or abort it first.
+- A `scheduled` target publishes itself at its time and can replace what you published, ending a running or paused rollout. Check `list_targets` for one before you publish, and tell the person.
 - `update_target_rule` removes every segment and context you don't send back. Resend the ones you're keeping, from the rule's `criteria.segments` and `criteria.contexts`, as `{"ulid": "..."}`.
 - `evaluate_flag` sends no context. It shows what a caller without a context gets, so it can't test rules or a rollout.
 
@@ -177,7 +177,7 @@ Where `confirmation_required` is on, ask the person to do this in the dashboard.
 | A `confirmation_required` error | The call needs `confirm: true`. This isn't the environment setting of the same name. Ask the person, and retry only after a yes. |
 | "requires a typed confirmation" | Stop. The person makes this change in the dashboard. |
 | `publish_target` says the target has a rollout set up | Pass `rollout_enabled: true` with the settings it names. `false` serves everyone, so only if the person wants that. |
-| "No published target found to clone" | A rollout may be running. Check `list_targets`. |
+| "A rollout is running on target" or "A rollout is paused on target" | You can't create a draft yet. Tell the person, and complete or abort that rollout only if they ask. |
 | `rate_limited` | Wait for the time in `retryAfter`, then retry. |
 | `forbidden` | The token is missing a scope or a grant. Say which one; don't work around it. |
 | `validation_error` | Fix what `fields` lists. |
