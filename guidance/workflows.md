@@ -76,7 +76,7 @@ Where `confirmation_required` is on, ask the person to do this in the dashboard.
 | A `confirmation_required` error | The call needs `confirm: true`. This isn't the environment setting of the same name. Ask the person, and retry only after a yes. |
 | "requires a typed confirmation" | Stop. The person makes this change in the dashboard. |
 | `publish_target` says the target has a rollout set up | Pass `rollout_enabled: true` with the settings it names. `false` serves everyone, so only if the person wants that. |
-| "No published target found to clone" | A rollout may be running. Check `list_targets`. |
+| "A rollout is running on target" or "A rollout is paused on target" | You can't create a draft yet. Tell the person, and complete or abort that rollout only if they ask. |
 | `rate_limited` | Wait for the time in `retryAfter`, then retry. |
 | `forbidden` | The token is missing a scope or a grant. Say which one; don't work around it. |
 | `validation_error` | Fix what `fields` lists. |
