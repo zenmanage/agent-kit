@@ -45,7 +45,7 @@ For `string`, `number` and `json` flags the starting values are placeholders. Ad
 `isnull` and `notnull` take no `values`.
 
 - A context identifier sent as a string matches a context of any type. To keep a rule's context type, send the `{"ulid": "..."}` of the entry in its `criteria.contexts`.
-- Segments are made in the dashboard, and no tool lists them. Take a segment's `ulid` from `criteria.segments` on a rule in the same environment (`list_target_rules`), or ask the person.
+- Segments are made and filled in the dashboard. Take a segment's `ulid` from `list_segments` for the target's environment: a rule can't use a segment from another one. If you can't tell which segment the person means, ask.
 - A segment rule with nothing in `criteria.segments` has lost its segment. It matches no one, `notin` and `notequal` rules included. Tell the person.
 
 ## Rollouts
@@ -57,4 +57,4 @@ A rollout publishes a new target to a percentage of contexts while the previous 
 - A context is placed by its identifier, so the same context gets the same answer each time. A caller that sends no identifier stays on the previous target until the rollout completes.
 - The percentage decides which target a context gets, and that target's rules still come before its base value. A rule that's new on the new target only reaches contexts inside the rollout.
 - Removing the rollout (`delete_target_rollout`) while it's running or paused aborts it: the new target expires and the previous one serves everyone.
-- Pausing and resuming a rollout aren't available through MCP. Use the dashboard. While a rollout is paused, everyone gets the previous target's value and rules.
+- `pause_target_rollout` holds a running rollout and `resume_target_rollout` carries it on at the same percentage. While a rollout is paused, everyone gets the previous target's value and rules. If there's no previous target, the paused one serves everyone. An automatic rollout stops climbing, and next moves up a day after you resume it.

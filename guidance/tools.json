@@ -8,7 +8,8 @@
     "list_flag_values",
     "list_targets",
     "get_target",
-    "list_target_rules"
+    "list_target_rules",
+    "list_segments"
   ],
   "draft": [
     "create_flag_value",
@@ -31,6 +32,8 @@
     "publish_target",
     "update_target_rollout",
     "complete_target_rollout",
+    "pause_target_rollout",
+    "resume_target_rollout",
     "delete_target_rollout"
   ]
 }
