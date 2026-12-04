@@ -69,7 +69,7 @@ Where `confirmation_required` is on, ask the person to do this in the dashboard.
 
 1. Search the codebase for the flag key and remove the code that reads it first.
 2. Check what each environment serves.
-3. `delete_flag` with `confirm: true` **(ask first)**. It removes the flag from every environment, including ones that require typed confirmation, and can't be undone.
+3. `delete_flag` with `confirm: true` **(ask first)**. It removes the flag from every environment and can't be undone. Where an environment that requires typed confirmation serves the flag or has it scheduled, the call is refused: ask the person to delete it in the dashboard.
 
 ## When a call fails
 
