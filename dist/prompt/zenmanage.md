@@ -36,7 +36,6 @@ Follow this when you read or change Zenmanage flags through the MCP server at `h
 - You can't create a draft while a rollout is running. Abort or complete it first.
 - A `scheduled` target publishes itself at its time and can replace what you published, ending a running rollout. Check `list_targets` for one before you publish, and tell the person.
 - `update_target_rule` removes every segment and context you don't send back. Resend the ones you're keeping, from the rule's `criteria.segments` and `criteria.contexts`, as `{"ulid": "..."}`.
-- Before `delete_flag_value`, check every environment's `draft` and `scheduled` targets with `list_targets`. The API deletes a value that only one of those uses, and publishing that target then serves an empty value.
 - `evaluate_flag` sends no context. It shows what a caller without a context gets, so it can't test rules or a rollout.
 
 ## How flags, targets and rollouts work
@@ -55,7 +54,7 @@ For `string`, `number` and `json` flags the starting values are placeholders. Ad
 - Flag key: lowercase letters, digits, `-` and `_`, starting with a letter or digit, 50 characters at most.
 - Flag name: 100 characters at most. Description: 200 at most.
 - The **default value** (`set_default_flag_value`) is what new environments start with. To change what an existing environment serves, publish a target.
-- A value can't be deleted (`delete_flag_value`) while it's published, used by a rule or set as the default. A draft or scheduled target that uses it as its base value doesn't stop the delete, and publishing that target then serves an empty value.
+- A value can't be deleted (`delete_flag_value`) while it's published, used by a draft or scheduled target, used by a rule or set as the default.
 - `update_flag_value` changes the value in every environment that serves it, at once. It's refused where an environment that requires typed confirmation serves the value.
 - `update_flag` changes a flag's name, description, permanence and which SDKs can see it. Leave `description` out to keep the current one; `null` clears it. A change to which SDKs can see the flag is refused, with the rest of that update, where an environment that requires typed confirmation serves the flag.
 
