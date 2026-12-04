@@ -1,0 +1,36 @@
+{
+  "read": [
+    "list_projects",
+    "list_environments",
+    "list_flags",
+    "get_flag",
+    "evaluate_flag",
+    "list_flag_values",
+    "list_targets",
+    "get_target",
+    "list_target_rules"
+  ],
+  "draft": [
+    "create_flag_value",
+    "create_target",
+    "update_target",
+    "initialize_target_rollout",
+    "create_target_rule",
+    "update_target_rule",
+    "reorder_target_rules",
+    "delete_target",
+    "delete_target_rule"
+  ],
+  "live": [
+    "create_flag",
+    "update_flag",
+    "delete_flag",
+    "update_flag_value",
+    "delete_flag_value",
+    "set_default_flag_value",
+    "publish_target",
+    "update_target_rollout",
+    "complete_target_rollout",
+    "delete_target_rollout"
+  ]
+}

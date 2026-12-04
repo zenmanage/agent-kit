@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { build, demote, readSource, staleFiles } from '../scripts/build.mjs';
+
+const tools = JSON.parse(readSource('tools.json'));
+const allTools = Object.values(tools).flat();
+const essentials = readSource('essentials.md');
+const guidance = [essentials, readSource('concepts.md'), readSource('workflows.md')].join('\n');
+
+/** Tool-shaped names in backticks, e.g. `publish_target`. */
+const mentionedTools = new Set(
+  [...guidance.matchAll(/`((?:list|get|create|update|delete|publish|complete|initialize|reorder|set|evaluate)_[a-z_]+)`/g)].map(
+    (match) => match[1],
+  ),
+);
+
+test('dist/ matches the sources', () => {
+  assert.deepEqual(staleFiles(), []);
+});
+
+test('each tool is listed once', () => {
+  assert.equal(new Set(allTools).size, allTools.length);
+});
+
+test('every tool named in the guidance exists', () => {
+  assert.deepEqual(
+    [...mentionedTools].filter((name) => !allTools.includes(name)),
+    [],
+  );
+});
+
+test('every tool is covered by the guidance', () => {
+  const covered = (name) => mentionedTools.has(name) || (name.startsWith('delete_') && guidance.includes('`delete_*`'));
+  assert.deepEqual(
+    allTools.filter((name) => !covered(name)),
+    [],
+  );
+});
+
+test('the safe-change rules name every tool that changes what an environment serves', () => {
+  const rules = essentials.slice(essentials.indexOf('## Safe-change rules'), essentials.indexOf('## Traps'));
+  const named = (name) => rules.includes(`\`${name}\``) || (name.startsWith('delete_') && rules.includes('`delete_*`'));
+  assert.deepEqual(
+    tools.live.filter((name) => !named(name)),
+    [],
+  );
+});
+
+test('the workflows mark every live call as ask first', () => {
+  const workflows = readSource('workflows.md');
+  const steps = workflows.slice(0, workflows.indexOf('## When a call fails')).split('\n');
+  // The first line in the workflows that tells the agent to call each live tool.
+  const unmarked = tools.live.filter((name) => {
+    const calls = steps.filter((line) => line.includes(`\`${name}\``) && !/don't|do not/i.test(line));
+    return calls.length > 0 && !calls.some((line) => line.includes('(ask first)'));
+  });
+  assert.deepEqual(unmarked, []);
+});
+
+test('the always-loaded text stays small enough for a rules file', () => {
+  assert.ok(essentials.length <= 6000, `essentials.md is ${essentials.length} characters`);
+});
+
+test('the skill has the frontmatter a skill loader reads', () => {
+  const skill = build().get('skill/zenmanage/SKILL.md');
+  const [, name, description] = skill.match(/^---\nname: (.+)\ndescription: (.+)\n---\n/) ?? [];
+  assert.equal(name, 'zenmanage');
+  assert.ok(JSON.parse(description).length <= 1024);
+});
+
+test('relative links in the skill point at files that are built', () => {
+  const files = build();
+  const links = [...files.get('skill/zenmanage/SKILL.md').matchAll(/\]\((references\/[^)]+)\)/g)].map((match) => match[1]);
+  assert.equal(links.length, 2);
+  for (const link of links) assert.ok(files.has(`skill/zenmanage/${link}`), link);
+});
+
+test('the AGENTS.md snippet can be replaced in place and sits under the file title', () => {
+  const snippet = build().get('agents/AGENTS.snippet.md');
+  assert.ok(snippet.startsWith('<!-- zenmanage:start -->\n'));
+  assert.ok(snippet.endsWith('<!-- zenmanage:end -->\n'));
+  assert.doesNotMatch(snippet, /^# /m);
+});
+
+test('the single-file prompt carries all three sources', () => {
+  const prompt = build().get('prompt/zenmanage.md');
+  for (const heading of ['# Working with Zenmanage feature flags', '## How flags, targets and rollouts work', '## Common tasks']) {
+    assert.ok(prompt.includes(`\n${heading}\n`), heading);
+  }
+});
+
+test('demote pushes headings down one level and leaves other text alone', () => {
+  assert.equal(demote('# A\n\n## B\n\nissue #1'), '## A\n\n### B\n\nissue #1');
+});
+
+test('nothing internal ends up in a public file', () => {
+  for (const [path, content] of build()) {
+    assert.doesNotMatch(content, /\b(ZEN|MAR)-\d+/, path);
+    assert.doesNotMatch(content, /linear\.app/, path);
+  }
+});

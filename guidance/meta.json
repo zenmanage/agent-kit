@@ -1,0 +1,5 @@
+{
+  "name": "zenmanage",
+  "description": "Manage Zenmanage feature flags safely through the Zenmanage MCP server: find and add flags, change what an environment serves, edit targeting rules and run percentage rollouts. Use when a task mentions Zenmanage, or feature flags in a project that uses it.",
+  "sourceUrl": "https://github.com/zenmanage/agent-kit/blob/main/guidance"
+}
