@@ -36,7 +36,6 @@ Follow this when you read or change Zenmanage flags through the MCP server at `h
 - You can't create a draft while a rollout is running. Abort or complete it first.
 - A `scheduled` target publishes itself at its time and can replace what you published, ending a running rollout. Check `list_targets` for one before you publish, and tell the person.
 - `update_target_rule` removes every segment and context you don't send back. Resend the ones you're keeping, from the rule's `criteria.segments` and `criteria.contexts`, as `{"ulid": "..."}`.
-- Before `delete_flag_value`, check every environment's `draft` and `scheduled` targets with `list_targets`. The API deletes a value that only one of those uses, and publishing that target then serves an empty value.
 - `evaluate_flag` sends no context. It shows what a caller without a context gets, so it can't test rules or a rollout.
 
 ## More detail

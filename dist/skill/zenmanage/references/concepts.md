@@ -16,7 +16,7 @@ For `string`, `number` and `json` flags the starting values are placeholders. Ad
 - Flag key: lowercase letters, digits, `-` and `_`, starting with a letter or digit, 50 characters at most.
 - Flag name: 100 characters at most. Description: 200 at most.
 - The **default value** (`set_default_flag_value`) is what new environments start with. To change what an existing environment serves, publish a target.
-- A value can't be deleted (`delete_flag_value`) while it's published, used by a rule or set as the default. A draft or scheduled target that uses it as its base value doesn't stop the delete, and publishing that target then serves an empty value.
+- A value can't be deleted (`delete_flag_value`) while it's published, used by a draft or scheduled target, used by a rule or set as the default.
 - `update_flag_value` changes the value in every environment that serves it, at once. It's refused where an environment that requires typed confirmation serves the value.
 - `update_flag` changes a flag's name, description, permanence and which SDKs can see it. Leave `description` out to keep the current one; `null` clears it. A change to which SDKs can see the flag is refused, with the rest of that update, where an environment that requires typed confirmation serves the flag.
 
