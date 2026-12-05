@@ -16,6 +16,7 @@ Follow this when you read or change Zenmanage flags through the MCP server at `h
 1. Look up keys with `list_projects`, `list_environments` and `list_flags`. Don't guess them.
 2. In `list_environments`, check `confirmation_required` and `comments_required` for the environment.
 3. Read the current state with `get_flag`, `list_flag_values`, `list_targets` and `list_target_rules`. Note what's served now, so you can put it back.
+4. To see what a particular user gets, pass `evaluate_flag` a `context`, such as `{"type": "user", "identifier": "user-123", "attributes": [{"key": "plan", "values": ["pro"]}]}`. Without one, no rule applies and a rollout that hasn't completed isn't counted.
 
 ## Safe-change rules
 
@@ -36,7 +37,6 @@ Follow this when you read or change Zenmanage flags through the MCP server at `h
 - You can't create a draft while a rollout is running or paused. Complete or abort it first.
 - A `scheduled` target publishes itself at its time and can replace what you published, ending a running or paused rollout. One with a rollout of its own goes back to draft instead if a rollout is in progress when it comes due. Check `list_targets` for one before you publish, and tell the person.
 - `update_target_rule` removes every segment and context you don't send back. Resend the ones you're keeping, from the rule's `criteria.segments` and `criteria.contexts`, as `{"ulid": "..."}`.
-- `evaluate_flag` sends no context. It shows what a caller without a context gets, so it can't test rules or a rollout.
 
 ## How flags, targets and rollouts work
 
@@ -108,6 +108,20 @@ Each step marked **(ask first)** needs a yes before you call it: it changes what
 1. `list_targets` for the flag and environment. Take the `published` target (`get_target` reads one again later).
 2. Match its `value_ulid` against `list_flag_values`.
 3. `list_target_rules` on that target to see who gets something else.
+
+### Check what a particular user gets
+
+1. Get the context from the person or their code: its `type`, its `identifier`, and the attributes the flag's rules compare (`list_target_rules` on the published target names them). Don't make them up.
+2. `evaluate_flag` with that `context`:
+
+   ```json
+   {"type": "user", "identifier": "user-123", "attributes": [{"key": "plan", "values": ["pro"]}]}
+   ```
+
+   Attribute values are strings. Only the attributes you pass are compared; ones stored for a known context aren't looked up.
+3. Read `resolved_by`: `rule` (a rule matched), `rollout` (the new side of a rollout), `default` (no rule matched; during a rollout, the previous side) or `overlay` (a temporary flag swap that fixes the value whatever the context). A `rule` result doesn't say which side of a rollout the rule is on.
+
+It reads what's published, so it can't try out a draft. It changes nothing: the context isn't stored and the call doesn't count toward usage.
 
 ### Add a flag
 
