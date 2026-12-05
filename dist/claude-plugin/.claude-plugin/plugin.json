@@ -7,6 +7,7 @@
   },
   "homepage": "https://zenmanage.com/developers/reference/mcp-server",
   "repository": "https://github.com/zenmanage/agent-kit",
+  "privacyPolicyUrl": "https://zenmanage.com/legal/privacy-policy/",
   "license": "MIT",
   "keywords": ["feature-flags", "feature-management", "feature-toggles", "remote-config", "progressive-delivery", "mcp"]
 }

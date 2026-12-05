@@ -39,7 +39,7 @@ function document(...parts) {
   return `${parts.join('\n\n')}\n`;
 }
 
-/** Every generated file, keyed by its path inside dist/. */
+/** Every generated file, keyed by its path inside dist/. Text is a string, an image is a Buffer. */
 export function build() {
   const meta = JSON.parse(readSource('meta.json'));
   const essentials = readSource('essentials.md');
@@ -59,6 +59,7 @@ export function build() {
     ...skillAt('skill'),
     ...skillAt(`${claudePlugin}/skills`),
     [`${claudePlugin}/.claude-plugin/plugin.json`, readRootFile('claude', 'plugin.json')],
+    [`${claudePlugin}/.claude-plugin/icon.png`, readFileSync(join(root, 'claude', 'icon.png'))],
     [`${claudePlugin}/.mcp.json`, readRootFile('claude', '.mcp.json')],
     [`${claudePlugin}/README.md`, document(NOTICE, readRootFile('claude', 'README.md').trim())],
     [`${claudePlugin}/LICENSE`, readRootFile('LICENSE')],
@@ -87,7 +88,7 @@ export function staleFiles() {
   const files = build();
   const changed = [...files].filter(([path, content]) => {
     try {
-      return readFileSync(join(distDir, path), 'utf8') !== content;
+      return !readFileSync(join(distDir, path)).equals(Buffer.from(content));
     } catch (error) {
       if (error.code === 'ENOENT') return true;
       throw error;
