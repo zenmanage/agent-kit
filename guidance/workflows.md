@@ -8,6 +8,20 @@ Each step marked **(ask first)** needs a yes before you call it: it changes what
 2. Match its `value_ulid` against `list_flag_values`.
 3. `list_target_rules` on that target to see who gets something else.
 
+## Check what a particular user gets
+
+1. Get the context from the person or their code: its `type`, its `identifier`, and the attributes the flag's rules compare (`list_target_rules` on the published target names them). Don't make them up.
+2. `evaluate_flag` with that `context`:
+
+   ```json
+   {"type": "user", "identifier": "user-123", "attributes": [{"key": "plan", "values": ["pro"]}]}
+   ```
+
+   Attribute values are strings. Only the attributes you pass are compared; ones stored for a known context aren't looked up.
+3. Read `resolved_by`: `rule` (a rule matched), `rollout` (the new side of a rollout), `default` (no rule matched; during a rollout, the previous side) or `overlay` (a temporary flag swap that fixes the value whatever the context). A `rule` result doesn't say which side of a rollout the rule is on.
+
+It reads what's published, so it can't try out a draft. It changes nothing: the context isn't stored and the call doesn't count toward usage.
+
 ## Add a flag
 
 1. Check it doesn't exist yet: `list_flags` with `search`.
