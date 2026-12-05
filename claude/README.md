@@ -47,7 +47,7 @@ The plugin's own connection only signs in. To use a token in Claude Code, add th
 claude mcp add --transport http zenmanage https://mcp.zenmanage.com/mcp --header "Authorization: Bearer <your-token>"
 ```
 
-Personal access tokens (`pat_...`) are deprecated. Don't set up anything new with one.
+Personal access tokens (`pat_...`) no longer work. If your own entry for the server still sends one, remove it and sign in.
 
 ## Try it
 

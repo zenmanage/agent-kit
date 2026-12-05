@@ -203,7 +203,7 @@ When you retry a write that may already have gone through, send the same `idempo
 
 - A signed-in connection can do what the person's account can do.
 - A Management API token (`mgt_...`) is limited to the scopes and projects it was given. To look without changing anything, give it `projects:read`, `flags:read` and `targets:read`.
-- Personal access tokens (`pat_...`) are deprecated. Don't suggest creating one.
+- Personal access tokens (`pat_...`) no longer work. Don't suggest creating one. A person connects by signing in.
 - `evaluate_flag` needs both `flags:read` and `targets:read`.
 - Writes are recorded in the audit log in the Zenmanage app.
 
