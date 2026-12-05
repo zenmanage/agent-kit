@@ -41,7 +41,7 @@ Guidance is not a permission system. An agent can ignore it. To limit what an ag
 | `guidance/workflows.md` | Common tasks, step by step. |
 | `guidance/tools.json` | Every MCP tool, sorted by whether it reads, edits drafts or changes what an environment serves. |
 | `guidance/meta.json` | The skill's name and description. |
-| `claude/` | The Claude plugin's manifest, MCP connection and readme. |
+| `claude/` | The Claude plugin's manifest, MCP connection, readme and icon. |
 | `.claude-plugin/marketplace.json` | Lets Claude add this repository as a plugin marketplace. |
 
 Edit the source, then rebuild and test. Commit `dist/` with your change.

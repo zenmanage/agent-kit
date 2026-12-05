@@ -127,6 +127,20 @@ test('the plugin connects to the server the guidance and its readme name', () =>
   assert.ok(build().get(`${claudePlugin}/README.md`).includes(`\`${url}\``));
 });
 
+test('the plugin has a listing icon the directory accepts', () => {
+  // A square PNG, 512 to 2048 pixels on each side and under 2 MB.
+  const icon = build().get(`${claudePlugin}/.claude-plugin/icon.png`);
+  assert.equal(icon.subarray(1, 4).toString('latin1'), 'PNG');
+  const [width, height] = [icon.readUInt32BE(16), icon.readUInt32BE(20)];
+  assert.equal(width, height);
+  assert.ok(width >= 512 && width <= 2048, `${width}px`);
+  assert.ok(icon.length < 2 * 1024 * 1024, `${icon.length} bytes`);
+});
+
+test('the plugin links its privacy policy', () => {
+  assert.match(pluginJson('.claude-plugin/plugin.json').privacyPolicyUrl, /^https:\/\/zenmanage\.com\//);
+});
+
 test('the plugin carries the same skill as dist/skill', () => {
   const files = build();
   const skill = [...files.keys()].filter((path) => path.startsWith('skill/'));
@@ -135,7 +149,8 @@ test('the plugin carries the same skill as dist/skill', () => {
 });
 
 test('nothing internal ends up in a public file', () => {
-  for (const [path, content] of build()) {
+  for (const [path, file] of build()) {
+    const content = String(file);
     assert.doesNotMatch(content, /\b(ZEN|MAR)-\d+/, path);
     assert.doesNotMatch(content, /linear\.app/, path);
   }
