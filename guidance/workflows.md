@@ -53,7 +53,7 @@ Follow "Change what an environment serves" with the previous `value_ulid`, and r
 6. Move a manual rollout forward with `update_target_rollout` **(ask first)**.
 7. Finish with `complete_target_rollout` and `confirm: true` **(ask first)**. An automatic rollout finishes by itself.
 
-Don't publish a second rollout on the same flag and environment while one is running.
+A flag can have only one rollout running or paused in an environment. `publish_target` refuses a second one. Publishing without a rollout still goes through, and ends the one in progress.
 
 ### Abort a rollout
 
@@ -77,6 +77,7 @@ Where `confirmation_required` is on, ask the person to do this in the dashboard.
 | "requires a typed confirmation" | Stop. The person makes this change in the dashboard. |
 | `publish_target` says the target has a rollout set up | Pass `rollout_enabled: true` with the settings it names. `false` serves everyone, so only if the person wants that. |
 | "A rollout is running on target" or "A rollout is paused on target" | You can't create a draft yet. Tell the person, and complete or abort that rollout only if they ask. |
+| "A rollout is already running" or "A rollout is already paused" | You can't start a second rollout. Tell the person. Complete or abort the first one, or publish with `rollout_enabled: false`, which ends it and serves everyone, only if they ask. |
 | `rate_limited` | Wait for the time in `retryAfter`, then retry. |
 | `forbidden` | The token is missing a scope or a grant. Say which one; don't work around it. |
 | `validation_error` | Fix what `fields` lists. |

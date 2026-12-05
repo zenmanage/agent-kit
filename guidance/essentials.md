@@ -32,6 +32,6 @@ Follow this when you read or change Zenmanage flags through the MCP server at `h
 - Finish a rollout with `complete_target_rollout`. Setting it to 100 with `update_target_rollout` doesn't finish it.
 - `delete_target_rollout` on a running or paused rollout aborts it: everyone goes back to the previous value. On a completed rollout it doesn't undo anything.
 - You can't create a draft while a rollout is running or paused. Complete or abort it first.
-- A `scheduled` target publishes itself at its time and can replace what you published, ending a running or paused rollout. Check `list_targets` for one before you publish, and tell the person.
+- A `scheduled` target publishes itself at its time and can replace what you published, ending a running or paused rollout. One with a rollout of its own goes back to draft instead if a rollout is in progress when it comes due. Check `list_targets` for one before you publish, and tell the person.
 - `update_target_rule` removes every segment and context you don't send back. Resend the ones you're keeping, from the rule's `criteria.segments` and `criteria.contexts`, as `{"ulid": "..."}`.
 - `evaluate_flag` sends no context. It shows what a caller without a context gets, so it can't test rules or a rollout.
