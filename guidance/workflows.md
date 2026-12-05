@@ -93,15 +93,16 @@ Where `confirmation_required` is on, ask the person to do this in the dashboard.
 | "A rollout is running on target" or "A rollout is paused on target" | You can't create a draft yet. Tell the person, and complete or abort that rollout only if they ask. |
 | "A rollout is already running" or "A rollout is already paused" | You can't start a second rollout. Tell the person. Complete or abort the first one, or publish with `rollout_enabled: false`, which ends it and serves everyone, only if they ask. |
 | `rate_limited` | Wait for the time in `retryAfter`, then retry. |
-| `forbidden` | The token is missing a scope or a grant. Say which one; don't work around it. |
+| `forbidden` | A scope or a grant is missing, or this connection can't be used right now. Say what the message says; don't work around it. |
 | `validation_error` | Fix what `fields` lists. |
 
 When you retry a write that may already have gone through, send the same `idempotency_key` where the tool accepts one.
 
-## Tokens
+## Access
 
-- A personal access token (`pat_...`) can do what the person's account can do.
+- A signed-in connection can do what the person's account can do.
 - A Management API token (`mgt_...`) is limited to the scopes and projects it was given. To look without changing anything, give it `projects:read`, `flags:read` and `targets:read`.
+- Personal access tokens (`pat_...`) are deprecated. Don't suggest creating one.
 - `evaluate_flag` needs both `flags:read` and `targets:read`.
 - Writes are recorded in the audit log in the Zenmanage app.
 

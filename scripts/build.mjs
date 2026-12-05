@@ -8,10 +8,17 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const distDir = join(root, 'dist');
 
+/** The Claude plugin's folder inside dist/. .claude-plugin/marketplace.json points at it. */
+export const claudePlugin = 'claude-plugin';
+
 const NOTICE = '<!-- Generated from guidance/ by scripts/build.mjs. Edit the source, not this file. -->';
 
 export function readSource(name) {
   return readFileSync(join(root, 'guidance', name), 'utf8').trim();
+}
+
+function readRootFile(...path) {
+  return `${readFileSync(join(root, ...path), 'utf8').trim()}\n`;
 }
 
 /** Pushes every heading down one level, so a document can sit under another title. */
@@ -41,12 +48,20 @@ export function build() {
 
   // JSON.stringify gives a quoted string that is also valid YAML, whatever the description holds.
   const frontmatter = ['---', `name: ${meta.name}`, `description: ${JSON.stringify(meta.description)}`, '---'].join('\n');
-  const skill = `skill/${meta.name}`;
+  const skill = [
+    ['SKILL.md', document(frontmatter, NOTICE, essentials, moreDetail('references'))],
+    ['references/concepts.md', document(NOTICE, concepts)],
+    ['references/workflows.md', document(NOTICE, workflows)],
+  ];
+  const skillAt = (dir) => skill.map(([path, content]) => [`${dir}/${meta.name}/${path}`, content]);
 
   return new Map([
-    [`${skill}/SKILL.md`, document(frontmatter, NOTICE, essentials, moreDetail('references'))],
-    [`${skill}/references/concepts.md`, document(NOTICE, concepts)],
-    [`${skill}/references/workflows.md`, document(NOTICE, workflows)],
+    ...skillAt('skill'),
+    ...skillAt(`${claudePlugin}/skills`),
+    [`${claudePlugin}/.claude-plugin/plugin.json`, readRootFile('claude', 'plugin.json')],
+    [`${claudePlugin}/.mcp.json`, readRootFile('claude', '.mcp.json')],
+    [`${claudePlugin}/README.md`, document(NOTICE, readRootFile('claude', 'README.md').trim())],
+    [`${claudePlugin}/LICENSE`, readRootFile('LICENSE')],
     [`rules/${meta.name}.md`, document(NOTICE, essentials, moreDetail(meta.sourceUrl))],
     [
       'agents/AGENTS.snippet.md',
