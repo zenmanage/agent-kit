@@ -21,6 +21,7 @@ Follow this when you read or change Zenmanage flags through the MCP server at `h
 1. Look up keys with `list_projects`, `list_environments` and `list_flags`. Don't guess them.
 2. In `list_environments`, check `confirmation_required` and `comments_required` for the environment.
 3. Read the current state with `get_flag`, `list_flag_values`, `list_targets` and `list_target_rules`. Note what's served now, so you can put it back.
+4. To see what a particular user gets, pass `evaluate_flag` a `context`, such as `{"type": "user", "identifier": "user-123", "attributes": [{"key": "plan", "values": ["pro"]}]}`. Without one, no rule applies and a rollout that hasn't completed isn't counted.
 
 ## Safe-change rules
 
@@ -41,7 +42,6 @@ Follow this when you read or change Zenmanage flags through the MCP server at `h
 - You can't create a draft while a rollout is running or paused. Complete or abort it first.
 - A `scheduled` target publishes itself at its time and can replace what you published, ending a running or paused rollout. One with a rollout of its own goes back to draft instead if a rollout is in progress when it comes due. Check `list_targets` for one before you publish, and tell the person.
 - `update_target_rule` removes every segment and context you don't send back. Resend the ones you're keeping, from the rule's `criteria.segments` and `criteria.contexts`, as `{"ulid": "..."}`.
-- `evaluate_flag` sends no context. It shows what a caller without a context gets, so it can't test rules or a rollout.
 
 ## More detail
 

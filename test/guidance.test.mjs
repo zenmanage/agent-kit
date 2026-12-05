@@ -113,13 +113,12 @@ test('the plugin has no pinned version, so every merged change reaches the peopl
   assert.equal(marketplace.plugins[0].version, undefined);
 });
 
-test('the plugin sends the token the person enters, and ships none of its own', () => {
-  const { userConfig } = pluginJson('.claude-plugin/plugin.json');
+test('the plugin sends no header and asks for no token, so people sign in', () => {
+  // Claude Code doesn't fall back to signing in when a configured header is rejected.
   const server = pluginJson('.mcp.json').mcpServers.zenmanage;
+  assert.deepEqual(Object.keys(server).sort(), ['type', 'url']);
   assert.equal(server.type, 'http');
-  assert.deepEqual(server.headers, { Authorization: 'Bearer ${user_config.api_token}' });
-  assert.equal(userConfig.api_token.sensitive, true);
-  assert.equal(userConfig.api_token.required, true);
+  assert.equal(pluginJson('.claude-plugin/plugin.json').userConfig, undefined);
 });
 
 test('the plugin connects to the server the guidance and its readme name', () => {

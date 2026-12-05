@@ -5,14 +5,11 @@ Manage [Zenmanage](https://zenmanage.com) feature flags from Claude. The plugin 
 - **A connection** to the Zenmanage MCP server at `https://mcp.zenmanage.com/mcp`, so Claude can read and change your flags.
 - **A skill** that tells Claude how flags, targets and rollouts fit together, and to ask you before it changes what an environment serves.
 
-## Get a token first
+## Sign in
 
-Claude signs in to Zenmanage with a token you create:
+You connect by signing in to Zenmanage. There's no token to create or paste. Your browser opens Zenmanage, you check the address you'll be sent back to, and you choose **Allow**. Claude can then do what your account can do. See and revoke your connections under **Profile → App connections**.
 
-- **Personal access token** (`pat_...`): for your own use. It can do whatever your account can do. Create one under **Profile → Personal Access Tokens**.
-- **Management API token** (`mgt_...`): for a shared or unattended connection. You choose its scopes, projects and environments. Owners and admins create one under **Account Settings → Management API Tokens**.
-
-The skill guides Claude, but it doesn't limit what the token can do. To set real limits, use a Management API token with only the scopes you need, and turn on typed confirmation for the environments that matter.
+The skill guides Claude, but it doesn't limit what a connection can do. To set real limits, [use a Management API token](#use-a-token-instead) with only the scopes you need, and turn on typed confirmation for the environments that matter.
 
 ## Claude Code
 
@@ -23,9 +20,9 @@ Add the marketplace, then install the plugin:
 /plugin install zenmanage@zenmanage
 ```
 
-Claude Code asks for your token and keeps it in secure storage. Run `/mcp` to check that `zenmanage` is connected. To change the token later, run `/plugin`, select the plugin and configure it.
+Then run `/mcp`, choose the plugin's `zenmanage` server and sign in.
 
-If you added the server by hand before at the same address, Claude Code keeps using that entry and skips the plugin's. Remove it to use the token you gave the plugin:
+If you added the server by hand before at the same address, Claude Code keeps using that entry and skips the plugin's. Remove it to sign in through the plugin:
 
 ```bash
 claude mcp remove zenmanage
@@ -33,14 +30,24 @@ claude mcp remove zenmanage
 
 ## claude.ai and Claude Desktop
 
-There the plugin and the connection are two steps: add your token to a custom connector, not to the plugin. On a Team or Enterprise plan, the **Add marketplace** option appears only if an Owner allows members to add plugins.
+1. Open [Customize → Plugins](https://claude.ai/customize/plugins), choose **Add → Add marketplace**, enter `zenmanage/agent-kit`, then add **Zenmanage**.
+2. Open the plugin and, under **Connectors**, connect `zenmanage` and sign in.
 
-1. Add the skill. Open [Customize → Plugins](https://claude.ai/customize/plugins), choose **Add → Add marketplace**, enter `zenmanage/agent-kit`, then add **Zenmanage**.
-2. Add the connection. Open [Customize → Connectors](https://claude.ai/customize/connectors), choose **Add → Add custom connector**, and enter `https://mcp.zenmanage.com/mcp`. Under **Request headers**, add the `authorization` header with the value `Bearer <your-token>`, including the word `Bearer` and the space.
+On a Team or Enterprise plan, the **Add marketplace** option appears only if an Owner allows members to add plugins. An Owner also adds the connector under **Organization settings → Connectors**, and each member then connects it with their own account.
 
-To change the token, remove the connector and add it again.
+If you added a custom connector for Zenmanage with a token before, remove it.
 
-**On a Team or Enterprise plan, an Owner adds the connector and everyone in the organization uses the same token.** Use a Management API token with the narrowest scopes and environments that will do, not anyone's personal access token. Zenmanage can't tell members' changes apart when they share a token.
+## Use a token instead
+
+For a connection that's shared or runs unattended, or to limit what Claude can do, use a Management API token (`mgt_...`). You choose its scopes, projects and environments. Owners and admins create one under **Account Settings → Management API Tokens**.
+
+The plugin's own connection only signs in. To use a token in Claude Code, add the server by hand. Claude Code uses your entry in place of the plugin's, and the skill still works:
+
+```bash
+claude mcp add --transport http zenmanage https://mcp.zenmanage.com/mcp --header "Authorization: Bearer <your-token>"
+```
+
+Personal access tokens (`pat_...`) are deprecated. Don't set up anything new with one.
 
 ## Try it
 

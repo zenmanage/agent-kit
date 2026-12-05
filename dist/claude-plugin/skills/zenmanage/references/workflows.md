@@ -10,6 +10,20 @@ Each step marked **(ask first)** needs a yes before you call it: it changes what
 2. Match its `value_ulid` against `list_flag_values`.
 3. `list_target_rules` on that target to see who gets something else.
 
+## Check what a particular user gets
+
+1. Get the context from the person or their code: its `type`, its `identifier`, and the attributes the flag's rules compare (`list_target_rules` on the published target names them). Don't make them up.
+2. `evaluate_flag` with that `context`:
+
+   ```json
+   {"type": "user", "identifier": "user-123", "attributes": [{"key": "plan", "values": ["pro"]}]}
+   ```
+
+   Attribute values are strings. Only the attributes you pass are compared; ones stored for a known context aren't looked up.
+3. Read `resolved_by`: `rule` (a rule matched), `rollout` (the new side of a rollout), `default` (no rule matched; during a rollout, the previous side) or `overlay` (a temporary flag swap that fixes the value whatever the context). A `rule` result doesn't say which side of a rollout the rule is on.
+
+It reads what's published, so it can't try out a draft. It changes nothing: the context isn't stored and the call doesn't count toward usage.
+
 ## Add a flag
 
 1. Check it doesn't exist yet: `list_flags` with `search`.
@@ -81,15 +95,16 @@ Where `confirmation_required` is on, ask the person to do this in the dashboard.
 | "A rollout is running on target" or "A rollout is paused on target" | You can't create a draft yet. Tell the person, and complete or abort that rollout only if they ask. |
 | "A rollout is already running" or "A rollout is already paused" | You can't start a second rollout. Tell the person. Complete or abort the first one, or publish with `rollout_enabled: false`, which ends it and serves everyone, only if they ask. |
 | `rate_limited` | Wait for the time in `retryAfter`, then retry. |
-| `forbidden` | The token is missing a scope or a grant. Say which one; don't work around it. |
+| `forbidden` | A scope or a grant is missing, or this connection can't be used right now. Say what the message says; don't work around it. |
 | `validation_error` | Fix what `fields` lists. |
 
 When you retry a write that may already have gone through, send the same `idempotency_key` where the tool accepts one.
 
-## Tokens
+## Access
 
-- A personal access token (`pat_...`) can do what the person's account can do.
+- A signed-in connection can do what the person's account can do.
 - A Management API token (`mgt_...`) is limited to the scopes and projects it was given. To look without changing anything, give it `projects:read`, `flags:read` and `targets:read`.
+- Personal access tokens (`pat_...`) are deprecated. Don't suggest creating one.
 - `evaluate_flag` needs both `flags:read` and `targets:read`.
 - Writes are recorded in the audit log in the Zenmanage app.
 

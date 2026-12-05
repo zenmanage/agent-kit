@@ -2,10 +2,7 @@
   "mcpServers": {
     "zenmanage": {
       "type": "http",
-      "url": "https://mcp.zenmanage.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${user_config.api_token}"
-      }
+      "url": "https://mcp.zenmanage.com/mcp"
     }
   }
 }

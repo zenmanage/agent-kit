@@ -15,7 +15,7 @@ The Claude plugin connects the MCP server and adds the guidance as a skill. In C
 /plugin install zenmanage@zenmanage
 ```
 
-It asks for a Zenmanage token. For claude.ai and Claude Desktop, and for which token to use, see [the plugin's readme](dist/claude-plugin/README.md).
+Then run `/mcp` and sign in with your Zenmanage account. For claude.ai and Claude Desktop, or to use a token, see [the plugin's readme](dist/claude-plugin/README.md).
 
 ### Other tools
 
