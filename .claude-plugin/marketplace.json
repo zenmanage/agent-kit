@@ -1,0 +1,17 @@
+{
+  "name": "zenmanage",
+  "description": "Zenmanage plugins for Claude.",
+  "owner": {
+    "name": "Zenmanage",
+    "url": "https://zenmanage.com"
+  },
+  "plugins": [
+    {
+      "name": "zenmanage",
+      "source": "./dist/claude-plugin",
+      "description": "Manage Zenmanage feature flags from Claude: connects the hosted Zenmanage MCP server and teaches Claude to change flags safely.",
+      "category": "development",
+      "homepage": "https://zenmanage.com/developers/reference/mcp-server"
+    }
+  ]
+}
