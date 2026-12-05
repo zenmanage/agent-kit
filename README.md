@@ -6,6 +6,19 @@ The text is written once, in `guidance/`, and built into the shapes different to
 
 ## Use it
 
+### Claude
+
+The Claude plugin connects the MCP server and adds the guidance as a skill. In Claude Code:
+
+```
+/plugin marketplace add zenmanage/agent-kit
+/plugin install zenmanage@zenmanage
+```
+
+It asks for a Zenmanage token. For claude.ai and Claude Desktop, and for which token to use, see [the plugin's readme](dist/claude-plugin/README.md).
+
+### Other tools
+
 Connect your tool to the MCP server first: [setup guide](https://zenmanage.com/developers/reference/mcp-server). Then add the guidance in whichever form your tool supports.
 
 | Your tool supports | Use | How |
@@ -28,6 +41,8 @@ Guidance is not a permission system. An agent can ignore it. To limit what an ag
 | `guidance/workflows.md` | Common tasks, step by step. |
 | `guidance/tools.json` | Every MCP tool, sorted by whether it reads, edits drafts or changes what an environment serves. |
 | `guidance/meta.json` | The skill's name and description. |
+| `claude/` | The Claude plugin's manifest, MCP connection and readme. |
+| `.claude-plugin/marketplace.json` | Lets Claude add this repository as a plugin marketplace. |
 
 Edit the source, then rebuild and test. Commit `dist/` with your change.
 

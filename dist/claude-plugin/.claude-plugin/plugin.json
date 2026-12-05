@@ -1,0 +1,21 @@
+{
+  "name": "zenmanage",
+  "description": "Manage Zenmanage feature flags from Claude: connects the hosted Zenmanage MCP server and teaches Claude to change flags safely.",
+  "author": {
+    "name": "Zenmanage",
+    "url": "https://zenmanage.com"
+  },
+  "homepage": "https://zenmanage.com/developers/reference/mcp-server",
+  "repository": "https://github.com/zenmanage/agent-kit",
+  "license": "MIT",
+  "keywords": ["feature-flags", "feature-management", "feature-toggles", "remote-config", "progressive-delivery", "mcp"],
+  "userConfig": {
+    "api_token": {
+      "type": "string",
+      "title": "Zenmanage token",
+      "description": "A personal access token (pat_...) or a Management API token (mgt_...). Create one in Zenmanage under Profile, Personal Access Tokens.",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}

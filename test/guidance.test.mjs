@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, posix } from 'node:path';
 import { test } from 'node:test';
-import { build, demote, readSource, staleFiles } from '../scripts/build.mjs';
+import { build, claudePlugin, demote, readSource, root, staleFiles } from '../scripts/build.mjs';
 
 const tools = JSON.parse(readSource('tools.json'));
 const allTools = Object.values(tools).flat();
@@ -91,6 +93,46 @@ test('the single-file prompt carries all three sources', () => {
 
 test('demote pushes headings down one level and leaves other text alone', () => {
   assert.equal(demote('# A\n\n## B\n\nissue #1'), '## A\n\n### B\n\nissue #1');
+});
+
+const pluginJson = (path) => JSON.parse(build().get(`${claudePlugin}/${path}`));
+const marketplace = JSON.parse(readFileSync(join(root, '.claude-plugin', 'marketplace.json'), 'utf8'));
+
+test('the marketplace points at the built plugin', () => {
+  const manifest = pluginJson('.claude-plugin/plugin.json');
+  const [entry, ...others] = marketplace.plugins;
+  assert.equal(others.length, 0);
+  assert.equal(posix.normalize(entry.source), `dist/${claudePlugin}`);
+  assert.ok(entry.source.startsWith('./'), 'a relative source must start with ./');
+  assert.equal(entry.name, manifest.name);
+  assert.equal(entry.description, manifest.description);
+});
+
+test('the plugin has no pinned version, so every merged change reaches the people who installed it', () => {
+  assert.equal(pluginJson('.claude-plugin/plugin.json').version, undefined);
+  assert.equal(marketplace.plugins[0].version, undefined);
+});
+
+test('the plugin sends the token the person enters, and ships none of its own', () => {
+  const { userConfig } = pluginJson('.claude-plugin/plugin.json');
+  const server = pluginJson('.mcp.json').mcpServers.zenmanage;
+  assert.equal(server.type, 'http');
+  assert.deepEqual(server.headers, { Authorization: 'Bearer ${user_config.api_token}' });
+  assert.equal(userConfig.api_token.sensitive, true);
+  assert.equal(userConfig.api_token.required, true);
+});
+
+test('the plugin connects to the server the guidance and its readme name', () => {
+  const { url } = pluginJson('.mcp.json').mcpServers.zenmanage;
+  assert.ok(essentials.includes(`\`${url}\``));
+  assert.ok(build().get(`${claudePlugin}/README.md`).includes(`\`${url}\``));
+});
+
+test('the plugin carries the same skill as dist/skill', () => {
+  const files = build();
+  const skill = [...files.keys()].filter((path) => path.startsWith('skill/'));
+  assert.ok(skill.length > 0);
+  for (const path of skill) assert.equal(files.get(`${claudePlugin}/${path.replace(/^skill\//, 'skills/')}`), files.get(path), path);
 });
 
 test('nothing internal ends up in a public file', () => {
