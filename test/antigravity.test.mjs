@@ -50,6 +50,6 @@ test('the install command is the same in both readmes', () => {
 });
 
 test('the token command adds the server without the plugin', () => {
-  assert.ok(pluginReadme.includes(`\nagy mcp add --header "Authorization: Bearer <your-token>" zenmanage ${url}\n`));
+  assert.ok(pluginReadme.includes(`\nagy mcp add --header "Authorization: Bearer $ZENMANAGE_TOKEN" zenmanage ${url}\n`));
   assert.ok(pluginReadme.includes('`agy plugin uninstall zenmanage`'));
 });

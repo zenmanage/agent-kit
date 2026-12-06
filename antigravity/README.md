@@ -54,10 +54,11 @@ agy mcp remove zenmanage
 
 For a connection that's shared or runs unattended, or to limit what the agent can do, use a Management API token (`mgt_...`). You choose its scopes, projects and environments. Owners and admins create one under **Account Settings → Management API Tokens**.
 
-The plugin's own connection only signs in, and it would stay beside your token's, without the token's limits. So don't install the plugin. If you already have, remove it with `agy plugin uninstall zenmanage`. Then add the server yourself:
+The plugin's own connection only signs in, and it would stay beside your token's, without the token's limits. So don't install the plugin. If you already have, remove it with `agy plugin uninstall zenmanage`. Then add the server yourself. Read the token into a variable first, so it doesn't end up in your shell history. The command saves it in `~/.gemini/config/mcp_config.json`, so keep that file private.
 
 ```bash
-agy mcp add --header "Authorization: Bearer <your-token>" zenmanage https://mcp.zenmanage.com/mcp
+read -rs ZENMANAGE_TOKEN && export ZENMANAGE_TOKEN
+agy mcp add --header "Authorization: Bearer $ZENMANAGE_TOKEN" zenmanage https://mcp.zenmanage.com/mcp
 ```
 
 For the guidance, copy [the `skills/zenmanage` folder](../skills/zenmanage) into `~/.gemini/config/skills/`.
