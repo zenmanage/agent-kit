@@ -14,6 +14,9 @@ export const claudePlugin = 'claude-plugin';
 /** The Cursor plugin's folder inside dist/. .cursor-plugin/marketplace.json points at it. */
 export const cursorPlugin = 'cursor-plugin';
 
+/** The GitHub Copilot plugin's folder inside dist/. .github/plugin/marketplace.json points at it. */
+export const copilotPlugin = 'copilot-plugin';
+
 const NOTICE = '<!-- Generated from guidance/ by scripts/build.mjs. Edit the source, not this file. -->';
 
 export function readSource(name) {
@@ -46,6 +49,12 @@ function document(...parts) {
 export function cursorInstallLink(name, server) {
   const config = Buffer.from(JSON.stringify(server)).toString('base64');
   return `https://cursor.com/install-mcp?${new URLSearchParams({ name, config })}`;
+}
+
+/** The web link behind an "Add to VS Code" button. `server` is one entry of a VS Code mcp.json file. */
+export function vscodeInstallLink(name, server) {
+  const link = `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name, ...server }))}`;
+  return `https://vscode.dev/redirect?url=${encodeURIComponent(link)}`;
 }
 
 /** Every generated file, keyed by its path inside dist/. Text is a string, an image is a Buffer. */
@@ -81,6 +90,11 @@ export function build() {
     [`${cursorPlugin}/mcp.json`, readRootFile('cursor', 'mcp.json')],
     [`${cursorPlugin}/README.md`, readme('cursor')],
     [`${cursorPlugin}/LICENSE`, license],
+    ...skillAt(`${copilotPlugin}/skills`),
+    [`${copilotPlugin}/plugin.json`, readRootFile('copilot', 'plugin.json')],
+    [`${copilotPlugin}/mcp.json`, readRootFile('copilot', 'mcp.json')],
+    [`${copilotPlugin}/README.md`, readme('copilot')],
+    [`${copilotPlugin}/LICENSE`, license],
     [`rules/${meta.name}.md`, document(NOTICE, essentials, moreDetail(meta.sourceUrl))],
     [
       'agents/AGENTS.snippet.md',
