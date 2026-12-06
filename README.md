@@ -207,6 +207,22 @@ mcpServers:
 
 Switch Continue to agent mode, which is the only mode that uses MCP tools. Copy [`dist/skill/zenmanage/`](dist/skill/zenmanage) into `~/.continue/skills/` for the guidance. For approvals and the steps in full, see [the readme](continue/README.md).
 
+### JetBrains AI Assistant and Junie
+
+JetBrains describes no plugin route for adding a hosted MCP server to either tool, so there's no Marketplace plugin. Add the connection to Junie in `~/.junie/mcp/mcp.json`, or `.junie/mcp/mcp.json` in one project:
+
+```json
+{
+  "mcpServers": {
+    "zenmanage": {
+      "url": "https://mcp.zenmanage.com/mcp"
+    }
+  }
+}
+```
+
+Then run `/mcp` in Junie CLI, select `zenmanage` and choose **Authorize** to sign in with your Zenmanage account; in an IDE, run `/mcp authorize zenmanage`. For AI Assistant, add the same entry under **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, choosing **HTTP**. Copy [`dist/skill/zenmanage/`](dist/skill/zenmanage) into `~/.agents/skills/` for the guidance. For approvals, tokens and AI Assistant's skills settings, see [the readme](jetbrains/README.md).
+
 ### Other tools
 
 Connect your tool to the MCP server first: [setup guide](https://zenmanage.com/developers/reference/mcp-server). Then add the guidance in whichever form your tool supports.
@@ -247,6 +263,7 @@ Guidance is not a permission system. An agent can ignore it. To limit what an ag
 | `kilo/` | The Kilo Code readme, and `MCP.yaml`, the entry for the Kilo Marketplace. |
 | `continue/` | The Continue readme, and `zenmanage.yaml`, the connection to copy into `.continue/mcpServers/`. |
 | `zed/` | The Zed readme, and `server.json`, the entry for the official MCP registry. |
+| `jetbrains/` | The JetBrains AI Assistant and Junie readme, and `mcp.json`, the connection to copy into `.junie/mcp/`. |
 | `skills/` | Generated like `dist/`. The Antigravity plugin and the Gemini CLI extension load it from the repository root. |
 | `brand/icon.png` | The icon the Claude, Codex, Cursor and Antigravity plugins are listed with. |
 
