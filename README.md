@@ -241,6 +241,7 @@ Amp has no plugin format, but a skill can carry its own MCP server. The Amp skil
 
 ```bash
 git clone --depth 1 https://github.com/zenmanage/agent-kit.git /tmp/zenmanage-agent-kit
+mkdir -p ~/.config/agents/skills
 cp -R /tmp/zenmanage-agent-kit/dist/amp-skill/zenmanage ~/.config/agents/skills/zenmanage
 ```
 
