@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.zenmanage/mcp",
+  "title": "Zenmanage",
+  "description": "Manage Zenmanage feature flags: read targeting, edit drafts, run rollouts and publish changes.",
+  "repository": {
+    "url": "https://github.com/zenmanage/agent-kit",
+    "source": "github"
+  },
+  "websiteUrl": "https://zenmanage.com/developers/reference/mcp-server",
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.zenmanage.com/mcp"
+    }
+  ]
+}
