@@ -223,6 +223,18 @@ JetBrains describes no plugin route for adding a hosted MCP server to either too
 
 Then run `/mcp` in Junie CLI, select `zenmanage` and choose **Authorize** to sign in with your Zenmanage account; in an IDE, run `/mcp authorize zenmanage`. For AI Assistant, add the same entry under **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, choosing **HTTP**. Copy [`dist/skill/zenmanage/`](dist/skill/zenmanage) into `~/.agents/skills/` for the guidance. For approvals, tokens and AI Assistant's skills settings, see [the readme](jetbrains/README.md).
 
+### Kiro and Amazon Q Developer
+
+Kiro takes a power, which bundles the connection and the guidance. In Kiro IDE, open the Powers panel, choose **Add Custom Power → Import power from a repository URL** and enter:
+
+```text
+https://github.com/zenmanage/agent-kit/tree/main/dist/kiro-power
+```
+
+In Kiro CLI V3, clone this repository and run `kiro-cli powers install dist/kiro-power`. Kiro opens your browser to sign in with your Zenmanage account the first time it uses the server. To add only the connection, use [Add to Kiro](https://kiro.dev/launch/mcp/add?name=zenmanage&config=%7B%22url%22%3A%22https%3A%2F%2Fmcp.zenmanage.com%2Fmcp%22%7D) or `kiro-cli mcp add --name zenmanage --url https://mcp.zenmanage.com/mcp --scope global`.
+
+Amazon Q Developer CLI is now Kiro CLI. In the Amazon Q Developer extensions, add the server in the Chat panel's tools menu (**+**) with the transport `http` and the URL `https://mcp.zenmanage.com/mcp`, and copy [`dist/rules/zenmanage.md`](dist/rules/zenmanage.md) to `.amazonq/rules/`. For approvals, tokens and the steps in full, see [the readme](kiro/README.md).
+
 ### Other tools
 
 Connect your tool to the MCP server first: [setup guide](https://zenmanage.com/developers/reference/mcp-server). Then add the guidance in whichever form your tool supports.
@@ -264,6 +276,7 @@ Guidance is not a permission system. An agent can ignore it. To limit what an ag
 | `continue/` | The Continue readme, and `zenmanage.yaml`, the connection to copy into `.continue/mcpServers/`. |
 | `zed/` | The Zed readme, and `server.json`, the entry for the official MCP registry. |
 | `jetbrains/` | The JetBrains AI Assistant and Junie readme, and `mcp.json`, the connection to copy into `.junie/mcp/`. |
+| `kiro/` | The Kiro power's manifest, MCP connection and overview, and the Kiro and Amazon Q Developer readme. |
 | `skills/` | Generated like `dist/`. The Antigravity plugin and the Gemini CLI extension load it from the repository root. |
 | `brand/icon.png` | The icon the Claude, Codex, Cursor and Antigravity plugins are listed with. |
 
