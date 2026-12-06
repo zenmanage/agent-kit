@@ -43,10 +43,14 @@ This matters most for a token. If you have both, Copilot CLI uses the plugin's c
 
 For a connection that's shared or runs unattended, or to limit what Copilot can do, use a Management API token (`mgt_...`). You choose its scopes, projects and environments. Owners and admins create one under **Account Settings → Management API Tokens**.
 
-The plugin's own connection only signs in. To use a token, don't install the plugin. Add the server yourself, for example in Copilot CLI:
+The plugin's own connection only signs in. To use a token, don't install the plugin. Add the server yourself, for example in Copilot CLI.
+
+Read the token into a variable first, so it doesn't end up in your shell history. Paste the token when the cursor stops and press Enter. Nothing shows as you type. Your shell fills the variable in before the command runs, so Copilot CLI saves the token itself in `~/.copilot/mcp-config.json`. Keep that file private.
 
 ```bash
-copilot mcp add --transport http --header "Authorization: Bearer <your-token>" zenmanage https://mcp.zenmanage.com/mcp
+read -rs ZENMANAGE_TOKEN
+copilot mcp add --transport http --header "Authorization: Bearer $ZENMANAGE_TOKEN" zenmanage https://mcp.zenmanage.com/mcp
+unset ZENMANAGE_TOKEN
 ```
 
 Then copy the plugin's `skills/zenmanage` folder to `~/.copilot/skills/`.
