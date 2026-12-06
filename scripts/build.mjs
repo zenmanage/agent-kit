@@ -17,6 +17,9 @@ export const cursorPlugin = 'cursor-plugin';
 /** The GitHub Copilot plugin's folder inside dist/. .github/plugin/marketplace.json points at it. */
 export const copilotPlugin = 'copilot-plugin';
 
+/** The Codex plugin's folder inside dist/. .agents/plugins/marketplace.json points at it. */
+export const codexPlugin = 'codex-plugin';
+
 const NOTICE = '<!-- Generated from guidance/ by scripts/build.mjs. Edit the source, not this file. -->';
 
 export function readSource(name) {
@@ -95,6 +98,12 @@ export function build() {
     [`${copilotPlugin}/mcp.json`, readRootFile('copilot', 'mcp.json')],
     [`${copilotPlugin}/README.md`, readme('copilot')],
     [`${copilotPlugin}/LICENSE`, license],
+    ...skillAt(`${codexPlugin}/skills`),
+    [`${codexPlugin}/plugin.json`, readRootFile('codex', 'plugin.json')],
+    [`${codexPlugin}/assets/logo.png`, icon],
+    [`${codexPlugin}/mcp.json`, readRootFile('codex', 'mcp.json')],
+    [`${codexPlugin}/README.md`, readme('codex')],
+    [`${codexPlugin}/LICENSE`, license],
     [`rules/${meta.name}.md`, document(NOTICE, essentials, moreDetail(meta.sourceUrl))],
     [
       'agents/AGENTS.snippet.md',
