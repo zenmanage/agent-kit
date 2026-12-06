@@ -45,11 +45,12 @@ For a connection that's shared or runs unattended, or to limit what Claude can d
 
 The plugin's own connection only signs in. To use a token in Claude Code, add the server by hand. Claude Code uses your entry in place of the plugin's, and the skill still works.
 
-Read the token into a variable first, so it doesn't end up in your shell history. Your shell fills the variable in before the command runs, so Claude Code saves the token itself in `~/.claude.json`. Keep that file private.
+Read the token into a variable first, so it doesn't end up in your shell history. Paste the token when the cursor stops and press Enter. Nothing shows as you type. Your shell fills the variable in before the command runs, so Claude Code saves the token itself in `~/.claude.json`. Keep that file private.
 
 ```bash
-read -rs ZENMANAGE_TOKEN && export ZENMANAGE_TOKEN
+read -rs ZENMANAGE_TOKEN
 claude mcp add --transport http zenmanage https://mcp.zenmanage.com/mcp --header "Authorization: Bearer $ZENMANAGE_TOKEN"
+unset ZENMANAGE_TOKEN
 ```
 
 Personal access tokens (`pat_...`) no longer work. If your own entry for the server still sends one, remove it and sign in.
