@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "zenmanage": {
+      "url": "https://mcp.zenmanage.com/mcp",
+      "tokenScope": "user",
+      "description": "Zenmanage feature flags"
+    }
+  }
+}

@@ -23,6 +23,9 @@ export const copilotPlugin = 'copilot-plugin';
 /** The Codex plugin's folder inside dist/. .agents/plugins/marketplace.json points at it. */
 export const codexPlugin = 'codex-plugin';
 
+/** The Windsurf and Devin plugin's folder inside dist/. `devin plugins install zenmanage/agent-kit#dist/devin-plugin` installs it. */
+export const devinPlugin = 'devin-plugin';
+
 const NOTICE = '<!-- Generated from guidance/ by scripts/build.mjs. Edit the source, not this file. -->';
 
 export function readSource(name) {
@@ -116,6 +119,12 @@ export function build() {
     [`${codexPlugin}/mcp.json`, readRootFile('codex', 'mcp.json')],
     [`${codexPlugin}/README.md`, readme('codex')],
     [`${codexPlugin}/LICENSE`, license],
+    ...skillAt(`${devinPlugin}/skills`),
+    [`${devinPlugin}/.devin-plugin/plugin.json`, readRootFile('devin', 'plugin.json')],
+    [`${devinPlugin}/assets/logo.png`, icon],
+    [`${devinPlugin}/.mcp.json`, readRootFile('devin', '.mcp.json')],
+    [`${devinPlugin}/README.md`, readme('devin')],
+    [`${devinPlugin}/LICENSE`, license],
     [`rules/${meta.name}.md`, document(NOTICE, essentials, moreDetail(meta.sourceUrl))],
     [
       'agents/AGENTS.snippet.md',

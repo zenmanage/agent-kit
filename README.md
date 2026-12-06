@@ -140,6 +140,16 @@ Then start `gemini` and run `/mcp auth zenmanage` to sign in with your Zenmanage
 
 To give a repository the guidance without installing anything, paste [`dist/agents/AGENTS.snippet.md`](dist/agents/AGENTS.snippet.md) into its `GEMINI.md`.
 
+### Windsurf and Devin
+
+Windsurf is now Devin Desktop. The plugin connects the MCP server and adds the guidance as a skill, in Devin Desktop and the Devin CLI:
+
+```bash
+devin plugins install zenmanage/agent-kit#dist/devin-plugin
+```
+
+Then run `devin mcp login zenmanage` to sign in with your Zenmanage account. In Devin Desktop, use **Customize → Plugins → Add plugin → From repository** with the subdirectory `dist/devin-plugin`. For the Windsurf plugins in JetBrains and other editors, approvals and tokens, see [the plugin's readme](devin/README.md).
+
 ### Other tools
 
 Connect your tool to the MCP server first: [setup guide](https://zenmanage.com/developers/reference/mcp-server). Then add the guidance in whichever form your tool supports.

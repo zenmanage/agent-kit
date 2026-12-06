@@ -1,0 +1,13 @@
+{
+  "name": "zenmanage",
+  "displayName": "Zenmanage",
+  "description": "Manage Zenmanage feature flags from Windsurf and Devin: connects the hosted Zenmanage MCP server and teaches the agent to change flags safely.",
+  "author": {
+    "name": "Zenmanage"
+  },
+  "homepage": "https://zenmanage.com/developers/reference/mcp-server",
+  "repository": "https://github.com/zenmanage/agent-kit",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "keywords": ["feature-flags", "feature-management", "feature-toggles", "remote-config", "progressive-delivery", "mcp"]
+}
