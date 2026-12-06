@@ -1,0 +1,16 @@
+{
+  "name": "zenmanage",
+  "owner": {
+    "name": "Zenmanage"
+  },
+  "metadata": {
+    "description": "Zenmanage plugins for Cursor."
+  },
+  "plugins": [
+    {
+      "name": "zenmanage",
+      "source": "dist/cursor-plugin",
+      "description": "Manage Zenmanage feature flags from Cursor: connects the hosted Zenmanage MCP server and teaches the agent to change flags safely."
+    }
+  ]
+}
