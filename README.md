@@ -190,6 +190,23 @@ Zed can't take a plugin for a hosted server: its extensions only start local com
 
 Zed prompts you to sign in with your Zenmanage account. Copy [`dist/skill/zenmanage/`](dist/skill/zenmanage) into `~/.agents/skills/` for the guidance. For approvals, tokens and the registry entry, see [the readme](zed/README.md).
 
+### Continue
+
+Continue has no hub block to add: it made its last release in June 2026 and retired the hub's sign-in. It also runs its own sign-in only for servers that use the `sse` transport, so you connect with a Management API token. Put the token in `~/.continue/.env` as `ZENMANAGE_TOKEN=mgt_...`, then add the connection to `.continue/mcpServers/zenmanage.yaml`, or under `mcpServers` in `~/.continue/config.yaml`:
+
+```yaml
+name: Zenmanage
+version: 0.0.1
+schema: v1
+mcpServers:
+  - name: Zenmanage
+    type: streamable-http
+    url: https://mcp.zenmanage.com/mcp
+    apiKey: ${{ secrets.ZENMANAGE_TOKEN }}
+```
+
+Switch Continue to agent mode, which is the only mode that uses MCP tools. Copy [`dist/skill/zenmanage/`](dist/skill/zenmanage) into `~/.continue/skills/` for the guidance. For approvals and the steps in full, see [the readme](continue/README.md).
+
 ### Other tools
 
 Connect your tool to the MCP server first: [setup guide](https://zenmanage.com/developers/reference/mcp-server). Then add the guidance in whichever form your tool supports.
@@ -228,6 +245,7 @@ Guidance is not a permission system. An agent can ignore it. To limit what an ag
 | `gemini-extension.json` | The Gemini CLI extension's manifest and MCP connection. The repository root is the extension. |
 | `cline/` | The Cline readme, and `llms-install.md` for an agent that sets it up. |
 | `kilo/` | The Kilo Code readme, and `MCP.yaml`, the entry for the Kilo Marketplace. |
+| `continue/` | The Continue readme, and `zenmanage.yaml`, the connection to copy into `.continue/mcpServers/`. |
 | `zed/` | The Zed readme, and `server.json`, the entry for the official MCP registry. |
 | `skills/` | Generated like `dist/`. The Antigravity plugin and the Gemini CLI extension load it from the repository root. |
 | `brand/icon.png` | The icon the Claude, Codex, Cursor and Antigravity plugins are listed with. |
