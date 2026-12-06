@@ -1,0 +1,8 @@
+name: Zenmanage
+version: 0.0.1
+schema: v1
+mcpServers:
+  - name: Zenmanage
+    type: streamable-http
+    url: https://mcp.zenmanage.com/mcp
+    apiKey: ${{ secrets.ZENMANAGE_TOKEN }}
