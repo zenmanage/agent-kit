@@ -1,0 +1,36 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "zenmanage",
+  "description": "Manage Zenmanage feature flags from Codex: connects the hosted Zenmanage MCP server and teaches Codex to change flags safely.",
+  "author": {
+    "name": "Zenmanage",
+    "url": "https://zenmanage.com"
+  },
+  "homepage": "https://zenmanage.com/developers/reference/mcp-server",
+  "repository": "https://github.com/zenmanage/agent-kit",
+  "license": "MIT",
+  "keywords": ["feature-flags", "feature-management", "feature-toggles", "remote-config", "progressive-delivery", "mcp"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Zenmanage",
+        "shortDescription": "Manage feature flags safely",
+        "longDescription": "Find and add feature flags, change what an environment serves, edit targeting rules and run percentage rollouts in your Zenmanage account. The skill tells Codex to say what's served now and what will change, and to ask you first.",
+        "developerName": "Zenmanage",
+        "category": "Developer Tools",
+        "capabilities": ["Interactive", "Read", "Write"],
+        "websiteURL": "https://zenmanage.com",
+        "privacyPolicyURL": "https://zenmanage.com/legal/privacy-policy/",
+        "termsOfServiceURL": "https://zenmanage.com/legal/terms-of-service/",
+        "defaultPrompt": [
+          "What does the new-checkout flag serve in production?",
+          "Add a boolean flag called dark-mode to the web project.",
+          "Roll the new value out to 10% of staging."
+        ],
+        "brandColor": "#0EA5E9",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

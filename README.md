@@ -17,6 +17,40 @@ The Claude plugin connects the MCP server and adds the guidance as a skill. In C
 
 Then run `/mcp` and sign in with your Zenmanage account. For claude.ai and Claude Desktop, or to use a token, see [the plugin's readme](dist/claude-plugin/README.md).
 
+### Codex
+
+The Codex plugin connects the MCP server and adds the guidance as a skill. In Codex CLI:
+
+```bash
+codex plugin marketplace add zenmanage/agent-kit
+```
+
+```bash
+codex plugin add zenmanage@zenmanage
+```
+
+```bash
+codex mcp login zenmanage
+```
+
+The last command signs you in with your Zenmanage account. For approvals and tokens, see [the plugin's readme](dist/codex-plugin/README.md).
+
+#### IDE extension
+
+The Codex IDE extension doesn't support plugins, so add the two parts yourself. It shares `~/.codex/config.toml` with Codex CLI.
+
+1. Add the server to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.zenmanage]
+url = "https://mcp.zenmanage.com/mcp"
+```
+
+2. Sign in: choose **Authenticate** on the `zenmanage` server in the extension's MCP settings, or run `codex mcp login zenmanage`.
+3. For the guidance, copy the [`dist/skill/zenmanage/`](dist/skill/zenmanage) folder into `~/.agents/skills/`, or into your repository's `.agents/skills/`.
+
+If you have Codex CLI, `codex mcp add zenmanage --url https://mcp.zenmanage.com/mcp` adds the server and starts sign-in in one step. To give a repository the guidance without installing anything, paste [`dist/agents/AGENTS.snippet.md`](dist/agents/AGENTS.snippet.md) into its `AGENTS.md`.
+
 ### Cursor
 
 [![Add Zenmanage to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=zenmanage&config=eyJ1cmwiOiJodHRwczovL21jcC56ZW5tYW5hZ2UuY29tL21jcCJ9)
@@ -110,11 +144,13 @@ Guidance is not a permission system. An agent can ignore it. To limit what an ag
 | `guidance/meta.json` | The skill's name and description. |
 | `claude/` | The Claude plugin's manifest, MCP connection and readme. |
 | `.claude-plugin/marketplace.json` | Lets Claude add this repository as a plugin marketplace. |
+| `codex/` | The Codex plugin's manifest, MCP connection and readme. |
+| `.agents/plugins/marketplace.json` | Lets Codex find its plugin in this repository, ahead of the Claude marketplace file. |
 | `cursor/` | The Cursor plugin's manifest, MCP connection and readme. |
 | `.cursor-plugin/marketplace.json` | Lets Cursor find the plugin in this repository. |
 | `copilot/` | The GitHub Copilot plugin's manifest, MCP connection and readme. |
 | `.github/plugin/marketplace.json` | Lets Copilot CLI and VS Code find the plugin in this repository. |
-| `brand/icon.png` | The icon the Claude and Cursor plugins are listed with. |
+| `brand/icon.png` | The icon the Claude, Codex and Cursor plugins are listed with. |
 
 Edit the source, then rebuild and test. Commit `dist/` with your change.
 

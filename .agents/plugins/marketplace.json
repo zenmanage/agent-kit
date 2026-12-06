@@ -1,0 +1,20 @@
+{
+  "name": "zenmanage",
+  "interface": {
+    "displayName": "Zenmanage"
+  },
+  "plugins": [
+    {
+      "name": "zenmanage",
+      "source": {
+        "source": "local",
+        "path": "./dist/codex-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
