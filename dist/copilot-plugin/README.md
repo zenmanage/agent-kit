@@ -39,6 +39,8 @@ The skill guides Copilot, but it doesn't limit what a connection can do. To set 
 
 If you added Zenmanage with an **Add to VS Code** button, `copilot mcp add` or your own config file, remove that entry or don't install the plugin. One connection is enough.
 
+This matters most for a token. If you have both, Copilot CLI uses the plugin's connection and passes over your own `zenmanage` entry, so the token's limits don't apply. To remove the plugin, run `copilot plugin uninstall zenmanage`.
+
 ## Use a token instead
 
 For a connection that's shared or runs unattended, or to limit what Copilot can do, use a Management API token (`mgt_...`). You choose its scopes, projects and environments. Owners and admins create one under **Account Settings → Management API Tokens**.
