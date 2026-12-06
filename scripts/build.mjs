@@ -26,6 +26,9 @@ export const codexPlugin = 'codex-plugin';
 /** The Windsurf and Devin plugin's folder inside dist/. `devin plugins install zenmanage/agent-kit#dist/devin-plugin` installs it. */
 export const devinPlugin = 'devin-plugin';
 
+/** The Kiro power's folder inside dist/. Kiro installs it from a repository URL that names this folder. */
+export const kiroPower = 'kiro-power';
+
 const NOTICE = '<!-- Generated from guidance/ by scripts/build.mjs. Edit the source, not this file. -->';
 
 export function readSource(name) {
@@ -125,6 +128,12 @@ export function build() {
     [`${devinPlugin}/.mcp.json`, readRootFile('devin', '.mcp.json')],
     [`${devinPlugin}/README.md`, readme('devin')],
     [`${devinPlugin}/LICENSE`, license],
+    ...skillAt(`${kiroPower}/skills`),
+    [`${kiroPower}/plugin.json`, readRootFile('kiro', 'plugin.json')],
+    [`${kiroPower}/mcp.json`, readRootFile('kiro', 'mcp.json')],
+    [`${kiroPower}/dev.kiro/INSTRUCTIONS.md`, document(NOTICE, readRootFile('kiro', 'INSTRUCTIONS.md').trim())],
+    [`${kiroPower}/README.md`, readme('kiro')],
+    [`${kiroPower}/LICENSE`, license],
     [`rules/${meta.name}.md`, document(NOTICE, essentials, moreDetail(meta.sourceUrl))],
     [
       'agents/AGENTS.snippet.md',

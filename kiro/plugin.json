@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "zenmanage",
+  "version": "1.0.0",
+  "description": "Manage Zenmanage feature flags from Kiro: connects the hosted Zenmanage MCP server and teaches Kiro to change flags safely.",
+  "author": {
+    "name": "Zenmanage",
+    "url": "https://zenmanage.com"
+  },
+  "keywords": [
+    "zenmanage",
+    "feature flag",
+    "feature flags",
+    "feature-flags",
+    "feature toggle",
+    "feature-toggles",
+    "flag rollout",
+    "percentage rollout",
+    "targeting rules",
+    "segments",
+    "remote config",
+    "kill switch"
+  ],
+  "homepage": "https://zenmanage.com/developers/reference/mcp-server",
+  "repository": "https://github.com/zenmanage/agent-kit",
+  "license": "MIT"
+}
