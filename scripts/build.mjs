@@ -29,6 +29,9 @@ export const devinPlugin = 'devin-plugin';
 /** The Kiro power's folder inside dist/. Kiro installs it from a repository URL that names this folder. */
 export const kiroPower = 'kiro-power';
 
+/** The Amp skill's folder inside dist/. The skill folder inside it holds an mcp.json, which Amp reads as the skill's own MCP server. */
+export const ampSkill = 'amp-skill';
+
 const NOTICE = '<!-- Generated from guidance/ by scripts/build.mjs. Edit the source, not this file. -->';
 
 export function readSource(name) {
@@ -134,6 +137,8 @@ export function build() {
     [`${kiroPower}/dev.kiro/INSTRUCTIONS.md`, document(NOTICE, readRootFile('kiro', 'INSTRUCTIONS.md').trim())],
     [`${kiroPower}/README.md`, readme('kiro')],
     [`${kiroPower}/LICENSE`, license],
+    ...skillAt(ampSkill),
+    [`${ampSkill}/${meta.name}/mcp.json`, readRootFile('amp', 'mcp.json')],
     [`rules/${meta.name}.md`, document(NOTICE, essentials, moreDetail(meta.sourceUrl))],
     [
       'agents/AGENTS.snippet.md',

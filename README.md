@@ -235,6 +235,18 @@ In Kiro CLI V3, clone this repository and run `kiro-cli powers install dist/kiro
 
 Amazon Q Developer CLI is now Kiro CLI. In the Amazon Q Developer extensions, add the server in the Chat panel's tools menu (**+**) with the transport `http` and the URL `https://mcp.zenmanage.com/mcp`, and copy [`dist/rules/zenmanage.md`](dist/rules/zenmanage.md) to `.amazonq/rules/`. For approvals, tokens and the steps in full, see [the readme](kiro/README.md).
 
+### Amp
+
+Amp has no plugin format, but a skill can carry its own MCP server. The Amp skill is the guidance plus an `mcp.json` that connects the server, in [`dist/amp-skill/zenmanage`](dist/amp-skill/zenmanage). Copy that folder into `~/.config/agents/skills/` (every project) or `.agents/skills/` (one repository):
+
+```bash
+git clone --depth 1 https://github.com/zenmanage/agent-kit.git /tmp/zenmanage-agent-kit
+mkdir -p ~/.config/agents/skills
+cp -R /tmp/zenmanage-agent-kit/dist/amp-skill/zenmanage ~/.config/agents/skills/zenmanage
+```
+
+Amp opens your browser to sign in with your Zenmanage account the first time it needs the server. To add only the connection, run `amp mcp add zenmanage https://mcp.zenmanage.com/mcp`. For tokens, `AGENTS.md` guidance and the steps in full, see [the readme](amp/README.md).
+
 ### Other tools
 
 Connect your tool to the MCP server first: [setup guide](https://zenmanage.com/developers/reference/mcp-server). Then add the guidance in whichever form your tool supports.

@@ -1,0 +1,6 @@
+{
+  "zenmanage": {
+    "url": "https://mcp.zenmanage.com/mcp",
+    "includeTools": ["*"]
+  }
+}
