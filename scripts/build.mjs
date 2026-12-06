@@ -11,6 +11,9 @@ export const distDir = join(root, 'dist');
 /** The Claude plugin's folder inside dist/. .claude-plugin/marketplace.json points at it. */
 export const claudePlugin = 'claude-plugin';
 
+/** The Cursor plugin's folder inside dist/. .cursor-plugin/marketplace.json points at it. */
+export const cursorPlugin = 'cursor-plugin';
+
 const NOTICE = '<!-- Generated from guidance/ by scripts/build.mjs. Edit the source, not this file. -->';
 
 export function readSource(name) {
@@ -39,6 +42,12 @@ function document(...parts) {
   return `${parts.join('\n\n')}\n`;
 }
 
+/** The web link behind an "Add to Cursor" button. `server` is one entry of an mcp.json file. */
+export function cursorInstallLink(name, server) {
+  const config = Buffer.from(JSON.stringify(server)).toString('base64');
+  return `https://cursor.com/install-mcp?${new URLSearchParams({ name, config })}`;
+}
+
 /** Every generated file, keyed by its path inside dist/. Text is a string, an image is a Buffer. */
 export function build() {
   const meta = JSON.parse(readSource('meta.json'));
@@ -54,15 +63,24 @@ export function build() {
     ['references/workflows.md', document(NOTICE, workflows)],
   ];
   const skillAt = (dir) => skill.map(([path, content]) => [`${dir}/${meta.name}/${path}`, content]);
+  const icon = readFileSync(join(root, 'brand', 'icon.png'));
+  const license = readRootFile('LICENSE');
+  const readme = (tool) => document(NOTICE, readRootFile(tool, 'README.md').trim());
 
   return new Map([
     ...skillAt('skill'),
     ...skillAt(`${claudePlugin}/skills`),
     [`${claudePlugin}/.claude-plugin/plugin.json`, readRootFile('claude', 'plugin.json')],
-    [`${claudePlugin}/.claude-plugin/icon.png`, readFileSync(join(root, 'claude', 'icon.png'))],
+    [`${claudePlugin}/.claude-plugin/icon.png`, icon],
     [`${claudePlugin}/.mcp.json`, readRootFile('claude', '.mcp.json')],
-    [`${claudePlugin}/README.md`, document(NOTICE, readRootFile('claude', 'README.md').trim())],
-    [`${claudePlugin}/LICENSE`, readRootFile('LICENSE')],
+    [`${claudePlugin}/README.md`, readme('claude')],
+    [`${claudePlugin}/LICENSE`, license],
+    ...skillAt(`${cursorPlugin}/skills`),
+    [`${cursorPlugin}/.cursor-plugin/plugin.json`, readRootFile('cursor', 'plugin.json')],
+    [`${cursorPlugin}/assets/logo.png`, icon],
+    [`${cursorPlugin}/mcp.json`, readRootFile('cursor', 'mcp.json')],
+    [`${cursorPlugin}/README.md`, readme('cursor')],
+    [`${cursorPlugin}/LICENSE`, license],
     [`rules/${meta.name}.md`, document(NOTICE, essentials, moreDetail(meta.sourceUrl))],
     [
       'agents/AGENTS.snippet.md',
