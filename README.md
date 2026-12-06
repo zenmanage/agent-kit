@@ -30,6 +30,60 @@ The Cursor plugin brings the connection and the guidance together:
 
 Use the button or the plugin, not both, or Cursor gets the server twice. For tokens, see [the plugin's readme](dist/cursor-plugin/README.md).
 
+### GitHub Copilot
+
+[![Add Zenmanage to VS Code](https://img.shields.io/badge/VS_Code-Add_Zenmanage-0078d4?style=for-the-badge)](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522zenmanage%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.zenmanage.com%252Fmcp%2522%257D)
+
+The button connects Copilot in VS Code to the MCP server. Sign in with your Zenmanage account when VS Code asks. To give Copilot the guidance too, copy the [`dist/skill/zenmanage/`](dist/skill/zenmanage) folder into `~/.copilot/skills/`.
+
+The Copilot plugin brings the connection and the guidance together:
+
+- **In Copilot CLI**, run `copilot plugin marketplace add zenmanage/agent-kit`, then `copilot plugin install zenmanage@zenmanage`.
+- **In VS Code**, run **Chat: Install Plugin from Source** from the Command Palette and enter `zenmanage/agent-kit`.
+
+Use the button or the plugin, not both. For signing in and tokens, see [the plugin's readme](dist/copilot-plugin/README.md).
+
+#### JetBrains IDEs
+
+In Copilot Chat, switch to agent mode, open the tools menu, choose **Add MCP Tools** and add the server to `mcp.json`. Sign in when asked.
+
+```json
+{
+  "servers": {
+    "zenmanage": {
+      "url": "https://mcp.zenmanage.com/mcp"
+    }
+  }
+}
+```
+
+For the guidance, copy [`dist/skill/zenmanage/`](dist/skill/zenmanage) into `~/.copilot/skills/`, or into your repository's `.github/skills/`.
+
+#### Cloud agent and code review on GitHub.com
+
+These can't sign in, and they use MCP tools without asking you first. Give them a Management API token with only `projects:read`, `flags:read` and `targets:read`, and allow only the tools that read.
+
+1. Create the token under **Account Settings → Management API Tokens**.
+2. In the repository's settings, add an Agents secret named `COPILOT_MCP_ZENMANAGE_AUTH` with the value `Bearer <your-token>`.
+3. Under **Settings → Copilot → MCP servers**, add:
+
+```json
+{
+  "mcpServers": {
+    "zenmanage": {
+      "type": "http",
+      "url": "https://mcp.zenmanage.com/mcp",
+      "headers": {
+        "Authorization": "$COPILOT_MCP_ZENMANAGE_AUTH"
+      },
+      "tools": ["list_projects", "list_environments", "list_flags", "get_flag", "evaluate_flag", "list_flag_values", "list_targets", "get_target", "list_target_rules", "list_segments"]
+    }
+  }
+}
+```
+
+4. Commit the [`dist/skill/zenmanage/`](dist/skill/zenmanage) folder to the repository as `.github/skills/zenmanage/`.
+
 ### Other tools
 
 Connect your tool to the MCP server first: [setup guide](https://zenmanage.com/developers/reference/mcp-server). Then add the guidance in whichever form your tool supports.
@@ -58,7 +112,9 @@ Guidance is not a permission system. An agent can ignore it. To limit what an ag
 | `.claude-plugin/marketplace.json` | Lets Claude add this repository as a plugin marketplace. |
 | `cursor/` | The Cursor plugin's manifest, MCP connection and readme. |
 | `.cursor-plugin/marketplace.json` | Lets Cursor find the plugin in this repository. |
-| `brand/icon.png` | The icon both plugins are listed with. |
+| `copilot/` | The GitHub Copilot plugin's manifest, MCP connection and readme. |
+| `.github/plugin/marketplace.json` | Lets Copilot CLI and VS Code find the plugin in this repository. |
+| `brand/icon.png` | The icon the Claude and Cursor plugins are listed with. |
 
 Edit the source, then rebuild and test. Commit `dist/` with your change.
 

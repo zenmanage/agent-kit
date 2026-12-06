@@ -1,0 +1,16 @@
+{
+  "name": "zenmanage",
+  "owner": {
+    "name": "Zenmanage"
+  },
+  "metadata": {
+    "description": "Zenmanage plugins for GitHub Copilot."
+  },
+  "plugins": [
+    {
+      "name": "zenmanage",
+      "source": "./dist/copilot-plugin",
+      "description": "Manage Zenmanage feature flags from GitHub Copilot: connects the hosted Zenmanage MCP server and teaches Copilot to change flags safely."
+    }
+  ]
+}
