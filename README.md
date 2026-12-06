@@ -150,6 +150,32 @@ devin plugins install zenmanage/agent-kit#dist/devin-plugin
 
 Then run `devin mcp login zenmanage` to sign in with your Zenmanage account. In Devin Desktop, use **Customize → Plugins → Add plugin → From repository** with the subdirectory `dist/devin-plugin`. For the Windsurf plugins in JetBrains and other editors, approvals and tokens, see [the plugin's readme](devin/README.md).
 
+### Cline
+
+Cline has no plugin format for its editor extensions, so you add the connection and the skill yourself. In the Cline CLI:
+
+```bash
+cline mcp add zenmanage https://mcp.zenmanage.com/mcp --transport http --yes
+```
+
+In the extension, open **MCP Servers → Remote Servers**, enter that URL and choose **Streamable HTTP**. Then choose **Authenticate** to sign in with your Zenmanage account. Copy [`dist/skill/zenmanage/`](dist/skill/zenmanage) into `~/.cline/skills/` for the guidance. For approvals, tokens and the steps for an agent to follow, see [the readme](cline/README.md) and [`llms-install.md`](cline/llms-install.md).
+
+### Kilo Code
+
+Kilo Code reads one config file in the extension and the CLI. Add the connection to `.kilo/kilo.json`:
+
+```json
+{
+  "mcp": {
+    "zenmanage": { "type": "remote", "url": "https://mcp.zenmanage.com/mcp" }
+  }
+}
+```
+
+Then sign in with your Zenmanage account: run `kilo mcp auth zenmanage`, or choose the sign-in notification in the extension. Copy [`dist/skill/zenmanage/`](dist/skill/zenmanage) into `~/.kilo/skills/` for the guidance. For approvals, tokens and the marketplace entry, see [the readme](kilo/README.md).
+
+Roo Code was shut down on 15 May 2026, so there's no package for it.
+
 ### Other tools
 
 Connect your tool to the MCP server first: [setup guide](https://zenmanage.com/developers/reference/mcp-server). Then add the guidance in whichever form your tool supports.
@@ -186,6 +212,8 @@ Guidance is not a permission system. An agent can ignore it. To limit what an ag
 | `.antigravity-plugin/plugin.json`, `mcp_config.json` | The Antigravity plugin's manifest and MCP connection. The repository root is the plugin. |
 | `gemini/README.md` | The Gemini CLI extension's readme. |
 | `gemini-extension.json` | The Gemini CLI extension's manifest and MCP connection. The repository root is the extension. |
+| `cline/` | The Cline readme, and `llms-install.md` for an agent that sets it up. |
+| `kilo/` | The Kilo Code readme, and `MCP.yaml`, the entry for the Kilo Marketplace. |
 | `skills/` | Generated like `dist/`. The Antigravity plugin and the Gemini CLI extension load it from the repository root. |
 | `brand/icon.png` | The icon the Claude, Codex, Cursor and Antigravity plugins are listed with. |
 

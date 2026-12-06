@@ -1,0 +1,17 @@
+id: zenmanage
+name: Zenmanage
+description: Manages Zenmanage feature flags through its official hosted server. Reads flags, targets and rules, edits drafts, runs percentage rollouts and publishes changes. You sign in with your Zenmanage account, and a companion skill tells the agent how flags and rollouts fit together and to ask before it changes production.
+author: Zenmanage
+url: https://github.com/zenmanage/agent-kit
+category: development
+prerequisites:
+  - A Zenmanage account on a paid plan
+skills:
+  - zenmanage
+content:
+  - name: Hosted server (sign in with your Zenmanage account)
+    content: |
+      {
+        "type": "streamable-http",
+        "url": "https://mcp.zenmanage.com/mcp"
+      }
