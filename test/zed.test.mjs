@@ -48,16 +48,30 @@ test('the skill Zed is told to copy is built, and is named like its folder', () 
   }
 });
 
-test('the registry entry is one hosted Streamable HTTP server, with no secret or variable', () => {
+test('the registry copy is the live entry: one hosted Streamable HTTP server, with only an optional token header', () => {
   assert.equal(registry.$schema, 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json');
-  // Reverse-DNS name, so the registry can verify the publisher owns zenmanage.com.
-  assert.match(registry.name, /^com\.zenmanage\/[a-z0-9-]+$/);
-  assert.deepEqual(registry.remotes, [{ type: 'streamable-http', url }]);
+  // The name the server is already published under. A different name would be a second entry for the same server.
+  assert.equal(registry.name, 'com.zenmanage/mcp-server');
+  assert.equal(registry.remotes.length, 1);
+  const [remote] = registry.remotes;
+  assert.equal(remote.type, 'streamable-http');
+  assert.equal(remote.url, url);
+  // Signing in is the default, so the one header is optional and only names the token's shape.
+  assert.equal(remote.headers.length, 1);
+  assert.equal(remote.headers[0].name, 'Authorization');
+  assert.notEqual(remote.headers[0].isRequired, true);
+  assert.equal(remote.headers[0].isSecret, true);
   assert.equal(registry.packages, undefined);
-  assert.equal(registry.repository.url, 'https://github.com/zenmanage/agent-kit');
+  // The source repository is private, so the entry has no link to it.
+  assert.equal(registry.repository, undefined);
   assert.ok(registry.description.length <= 100, 'the registry limits the description to 100 characters');
   assert.match(registry.version, /^\d+\.\d+\.\d+$/);
-  assert.doesNotMatch(JSON.stringify(registry), /mgt_|pat_|\{[a-z_]+\}|headers/);
+  assert.doesNotMatch(JSON.stringify(registry), /mgt_[a-z0-9]{8,}|pat_|\{[a-z_]+\}/);
+});
+
+test('the readme links the live listing and says not to publish the copy', () => {
+  assert.ok(zedReadme.includes('registry.modelcontextprotocol.io/v0.1/servers/com.zenmanage%2Fmcp-server'));
+  assert.match(zedReadme, /Don't publish this file/);
 });
 
 test('the readme says why there is no Zed extension, so nobody adds one the registry will refuse', () => {

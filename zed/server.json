@@ -1,18 +1,22 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "com.zenmanage/mcp",
+  "name": "com.zenmanage/mcp-server",
   "title": "Zenmanage",
-  "description": "Manage Zenmanage feature flags: read targeting, edit drafts, run rollouts and publish changes.",
-  "repository": {
-    "url": "https://github.com/zenmanage/agent-kit",
-    "source": "github"
-  },
+  "description": "MCP server exposing Zenmanage feature-flag reads and writes to AI assistants.",
+  "version": "0.1.0",
   "websiteUrl": "https://zenmanage.com/developers/reference/mcp-server",
-  "version": "1.0.0",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://mcp.zenmanage.com/mcp"
+      "url": "https://mcp.zenmanage.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional. Leave it out to sign in. Otherwise a Bearer token: a Zenmanage Management API token (mgt_...). See https://zenmanage.com/developers/reference/mcp-server.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
     }
   ]
 }

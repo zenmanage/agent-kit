@@ -102,7 +102,9 @@ Personal access tokens (`pat_...`) no longer work. If your own entry for the ser
 
 ## The registry entry
 
-[`server.json`](server.json) is the entry for the [official MCP registry](https://registry.modelcontextprotocol.io). Zed plans to list servers from there instead of from extensions.
+The server is listed in the [official MCP registry](https://registry.modelcontextprotocol.io) as `com.zenmanage/mcp-server` ([the listing](https://registry.modelcontextprotocol.io/v0.1/servers/com.zenmanage%2Fmcp-server/versions/latest)). Zed plans to list servers from there instead of from extensions.
+
+[`server.json`](server.json) is a copy of that entry. The source is `server.json` in the private `zenmanage/mcp-server` repository, which is also where it is published from, so change it there first. Don't publish this file: a second name would make a second entry for the same server.
 
 ## Try it
 
