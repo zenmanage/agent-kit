@@ -1,0 +1,20 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "zenmanage",
+  "displayName": "Zenmanage",
+  "description": "Manage Zenmanage feature flags from Antigravity: connects the hosted Zenmanage MCP server and teaches the agent to change flags safely.",
+  "logo": "brand/icon.png",
+  "suggestedPrompts": [
+    "What does the new-checkout flag serve in production?",
+    "Add a boolean flag called dark-mode to the web project.",
+    "Roll the new value out to 10% of staging."
+  ],
+  "author": {
+    "name": "Zenmanage",
+    "url": "https://zenmanage.com"
+  },
+  "homepage": "https://zenmanage.com/developers/reference/mcp-server",
+  "repository": "https://github.com/zenmanage/agent-kit",
+  "license": "MIT",
+  "keywords": ["feature-flags", "feature-management", "feature-toggles", "remote-config", "progressive-delivery", "mcp"]
+}

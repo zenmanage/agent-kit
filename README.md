@@ -118,6 +118,28 @@ These can't sign in, and they use MCP tools without asking you first. Give them 
 
 4. Commit the [`dist/skill/zenmanage/`](dist/skill/zenmanage) folder to the repository as `.github/skills/zenmanage/`.
 
+### Antigravity
+
+The Antigravity plugin connects the MCP server and adds the guidance as a skill. In Antigravity CLI:
+
+```bash
+agy plugin install https://github.com/zenmanage/agent-kit
+```
+
+Then run `agy`, open `/plugin`, expand **zenmanage** under **Installed** and choose **Sign in**. For the Antigravity app and IDE, approvals and tokens, see [the plugin's readme](antigravity/README.md).
+
+### Gemini CLI
+
+The Gemini CLI extension connects the MCP server and adds the guidance as a skill. Gemini CLI now serves Gemini Code Assist Standard and Enterprise licenses and paid API keys; on a free or Google AI Pro or Ultra account, use the Antigravity plugin.
+
+```bash
+gemini extensions install https://github.com/zenmanage/agent-kit
+```
+
+Then start `gemini` and run `/mcp auth zenmanage` to sign in with your Zenmanage account. For approvals and tokens, see [the extension's readme](gemini/README.md).
+
+To give a repository the guidance without installing anything, paste [`dist/agents/AGENTS.snippet.md`](dist/agents/AGENTS.snippet.md) into its `GEMINI.md`.
+
 ### Other tools
 
 Connect your tool to the MCP server first: [setup guide](https://zenmanage.com/developers/reference/mcp-server). Then add the guidance in whichever form your tool supports.
@@ -150,9 +172,14 @@ Guidance is not a permission system. An agent can ignore it. To limit what an ag
 | `.cursor-plugin/marketplace.json` | Lets Cursor find the plugin in this repository. |
 | `copilot/` | The GitHub Copilot plugin's manifest, MCP connection and readme. |
 | `.github/plugin/marketplace.json` | Lets Copilot CLI and VS Code find the plugin in this repository. |
-| `brand/icon.png` | The icon the Claude, Codex and Cursor plugins are listed with. |
+| `antigravity/README.md` | The Antigravity plugin's readme. |
+| `.antigravity-plugin/plugin.json`, `mcp_config.json` | The Antigravity plugin's manifest and MCP connection. The repository root is the plugin. |
+| `gemini/README.md` | The Gemini CLI extension's readme. |
+| `gemini-extension.json` | The Gemini CLI extension's manifest and MCP connection. The repository root is the extension. |
+| `skills/` | Generated like `dist/`. The Antigravity plugin and the Gemini CLI extension load it from the repository root. |
+| `brand/icon.png` | The icon the Claude, Codex, Cursor and Antigravity plugins are listed with. |
 
-Edit the source, then rebuild and test. Commit `dist/` with your change.
+Edit the source, then rebuild and test. Commit `dist/` and `skills/` with your change.
 
 ```bash
 npm run build
@@ -164,4 +191,4 @@ npm test
 
 There are no dependencies to install. Node 22 or newer is enough.
 
-A package for a particular tool belongs in this repository and takes its text from `dist/` or from `scripts/build.mjs`, not from a copy of its own.
+A package for a particular tool belongs in this repository and takes its text from `dist/`, `skills/` or `scripts/build.mjs`, not from a copy of its own.

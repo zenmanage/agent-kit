@@ -1,0 +1,11 @@
+{
+  "name": "zenmanage",
+  "version": "1.0.0",
+  "description": "Manage Zenmanage feature flags from Gemini CLI: connects the hosted Zenmanage MCP server and teaches Gemini to change flags safely.",
+  "mcpServers": {
+    "zenmanage": {
+      "type": "http",
+      "url": "https://mcp.zenmanage.com/mcp"
+    }
+  }
+}

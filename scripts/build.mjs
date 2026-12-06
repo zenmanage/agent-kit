@@ -1,12 +1,15 @@
-// Builds the wrappers in dist/ from the sources in guidance/.
-//   node scripts/build.mjs          write dist/
-//   node scripts/build.mjs --check  fail if dist/ is out of date
+// Builds the wrappers in dist/ and the root skills/ folder from the sources in guidance/.
+//   node scripts/build.mjs          write them
+//   node scripts/build.mjs --check  fail if they are out of date
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const distDir = join(root, 'dist');
+
+/** The skill at the repository root. gemini-extension.json and .antigravity-plugin/plugin.json share it. */
+export const rootSkillsDir = join(root, 'skills');
 
 /** The Claude plugin's folder inside dist/. .claude-plugin/marketplace.json points at it. */
 export const claudePlugin = 'claude-plugin';
@@ -60,21 +63,30 @@ export function vscodeInstallLink(name, server) {
   return `https://vscode.dev/redirect?url=${encodeURIComponent(link)}`;
 }
 
-/** Every generated file, keyed by its path inside dist/. Text is a string, an image is a Buffer. */
+/** The skill's files, each keyed by `<dir>/<skill name>/<path>`. */
+function skillAt(dir) {
+  const meta = JSON.parse(readSource('meta.json'));
+  // JSON.stringify gives a quoted string that is also valid YAML, whatever the description holds.
+  const frontmatter = ['---', `name: ${meta.name}`, `description: ${JSON.stringify(meta.description)}`, '---'].join('\n');
+  const skill = [
+    ['SKILL.md', document(frontmatter, NOTICE, readSource('essentials.md'), moreDetail('references'))],
+    ['references/concepts.md', document(NOTICE, readSource('concepts.md'))],
+    ['references/workflows.md', document(NOTICE, readSource('workflows.md'))],
+  ];
+  return skill.map(([path, content]) => [[dir, meta.name, path].filter(Boolean).join('/'), content]);
+}
+
+/** Every generated file in the root skills/ folder, keyed by its path inside it. */
+export function buildRootSkills() {
+  return new Map(skillAt(''));
+}
+
+/** Every generated file in dist/, keyed by its path inside it. Text is a string, an image is a Buffer. */
 export function build() {
   const meta = JSON.parse(readSource('meta.json'));
   const essentials = readSource('essentials.md');
   const concepts = readSource('concepts.md');
   const workflows = readSource('workflows.md');
-
-  // JSON.stringify gives a quoted string that is also valid YAML, whatever the description holds.
-  const frontmatter = ['---', `name: ${meta.name}`, `description: ${JSON.stringify(meta.description)}`, '---'].join('\n');
-  const skill = [
-    ['SKILL.md', document(frontmatter, NOTICE, essentials, moreDetail('references'))],
-    ['references/concepts.md', document(NOTICE, concepts)],
-    ['references/workflows.md', document(NOTICE, workflows)],
-  ];
-  const skillAt = (dir) => skill.map(([path, content]) => [`${dir}/${meta.name}/${path}`, content]);
   const icon = readFileSync(join(root, 'brand', 'icon.png'));
   const license = readRootFile('LICENSE');
   const readme = (tool) => document(NOTICE, readRootFile(tool, 'README.md').trim());
@@ -124,26 +136,39 @@ function listFiles(dir) {
   }
 }
 
-/** Paths in dist/ that are missing, changed or no longer generated. */
+/** The folders this script owns, with what belongs in each. */
+function outputs() {
+  return [
+    { dir: distDir, files: build() },
+    { dir: rootSkillsDir, files: buildRootSkills() },
+  ];
+}
+
+/** Generated paths, from the repository root, that are missing, changed or no longer generated. */
 export function staleFiles() {
-  const files = build();
-  const changed = [...files].filter(([path, content]) => {
-    try {
-      return !readFileSync(join(distDir, path)).equals(Buffer.from(content));
-    } catch (error) {
-      if (error.code === 'ENOENT') return true;
-      throw error;
-    }
-  });
-  const extra = listFiles(distDir).filter((path) => !files.has(path));
-  return [...changed.map(([path]) => path), ...extra].sort();
+  return outputs()
+    .flatMap(({ dir, files }) => {
+      const changed = [...files].filter(([path, content]) => {
+        try {
+          return !readFileSync(join(dir, path)).equals(Buffer.from(content));
+        } catch (error) {
+          if (error.code === 'ENOENT') return true;
+          throw error;
+        }
+      });
+      const extra = listFiles(dir).filter((path) => !files.has(path));
+      return [...changed.map(([path]) => path), ...extra].map((path) => `${relative(root, dir)}/${path}`);
+    })
+    .sort();
 }
 
 function write() {
-  rmSync(distDir, { recursive: true, force: true });
-  for (const [path, content] of build()) {
-    mkdirSync(dirname(join(distDir, path)), { recursive: true });
-    writeFileSync(join(distDir, path), content);
+  for (const { dir, files } of outputs()) {
+    rmSync(dir, { recursive: true, force: true });
+    for (const [path, content] of files) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      writeFileSync(join(dir, path), content);
+    }
   }
 }
 
@@ -151,7 +176,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (process.argv.includes('--check')) {
     const stale = staleFiles();
     if (stale.length > 0) {
-      console.error(`dist/ is out of date. Run "npm run build" and commit:\n  ${stale.join('\n  ')}`);
+      console.error(`Generated files are out of date. Run "npm run build" and commit:\n  ${stale.join('\n  ')}`);
       process.exit(1);
     }
   } else {
