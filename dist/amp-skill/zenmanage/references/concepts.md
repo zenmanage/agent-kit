@@ -18,6 +18,7 @@ For `string`, `number` and `json` flags the starting values are placeholders. Ad
 - The **default value** (`set_default_flag_value`) is what new environments start with. To change what an existing environment serves, publish a target.
 - A value can't be deleted (`delete_flag_value`) while it's published, used by a draft or scheduled target, used by a rule or set as the default.
 - `update_flag_value` changes the value in every environment that serves it, at once. It's refused where an environment that requires typed confirmation serves the value.
+- A flag can be **archived** (`archive_flag`) instead of deleted. It stays, with its key, values, targets and history, but it is out of service: it's left out of the published flag file, so SDKs get their fallback value, and `list_flags` leaves it out unless you pass `include_archived: true`. `get_flag` still reads it, with `archived: true`. `restore_flag` puts it back as it was. An archived flag keeps its key, so a new flag can't take it, and its values and targets can't be edited until it's restored. Delete is the permanent one. Both need a plan with flag lifecycle management.
 - `update_flag` changes a flag's name, description, permanence and which SDKs can see it. Leave `description` out to keep the current one; `null` clears it. A change to which SDKs can see the flag is refused, with the rest of that update, where an environment that requires typed confirmation serves the flag.
 
 ## Targets

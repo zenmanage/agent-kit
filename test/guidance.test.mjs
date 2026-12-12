@@ -11,7 +11,7 @@ const guidance = [essentials, readSource('concepts.md'), readSource('workflows.m
 
 /** Tool-shaped names in backticks, e.g. `publish_target`. */
 const mentionedTools = new Set(
-  [...guidance.matchAll(/`((?:list|get|create|update|delete|publish|complete|initialize|reorder|set|evaluate|pause|resume)_[a-z_]+)`/g)].map(
+  [...guidance.matchAll(/`((?:list|get|create|update|delete|publish|complete|initialize|reorder|set|evaluate|pause|resume|archive|restore)_[a-z_]+)`/g)].map(
     (match) => match[1],
   ),
 );

@@ -26,6 +26,8 @@
     "create_flag",
     "update_flag",
     "delete_flag",
+    "archive_flag",
+    "restore_flag",
     "update_flag_value",
     "delete_flag_value",
     "set_default_flag_value",
