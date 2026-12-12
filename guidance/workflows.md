@@ -77,11 +77,21 @@ Where `confirmation_required` is on, ask the person to do this in the dashboard.
 2. `delete_target_rollout` on the new target with `confirm: true` **(ask first)**.
 3. Check the result. The new target should now be `expired`, and the previous one the only `published` target. If the new target is still `published`, it didn't roll back and everyone gets its value: tell the person, and follow "Undo a publish".
 
+## Archive a flag
+
+Archiving takes a flag out of service and keeps its history and targeting, so it can come back. Use it when the person wants to retire a flag but not lose it; "Remove a flag" deletes for good.
+
+1. Search the codebase for the flag key and remove the code that reads it first. Once the flag is archived, SDKs serve their fallback value for it.
+2. `archive_flag` without `confirm`. It changes nothing and returns a checklist: for each environment, when an SDK last used the flag, whether a target publishes or schedules it, and any rollout or temporary swap on it.
+3. Show the person the checklist. Say what each environment serves now, and that it will serve the fallback afterwards. An environment with `in_use` still serves the flag: don't archive until they've seen that.
+4. `archive_flag` with `confirm: true` **(ask first)**. Where an environment that requires typed confirmation serves the flag or has it scheduled, the call is refused: ask the person to archive it in the dashboard.
+5. To bring it back, find it with `list_flags` and `include_archived: true`, then `restore_flag` **(ask first)**. It serves again as it did before, in every environment.
+
 ## Remove a flag
 
 1. Search the codebase for the flag key and remove the code that reads it first.
 2. Check what each environment serves.
-3. `delete_flag` with `confirm: true` **(ask first)**. It removes the flag from every environment and can't be undone. Where an environment that requires typed confirmation serves the flag or has it scheduled, the call is refused: ask the person to delete it in the dashboard.
+3. `delete_flag` with `confirm: true` **(ask first)**. It removes the flag from every environment and can't be undone. If the person may want it back, offer "Archive a flag" instead. Where an environment that requires typed confirmation serves the flag or has it scheduled, the call is refused: ask the person to delete it in the dashboard.
 
 ## When a call fails
 
